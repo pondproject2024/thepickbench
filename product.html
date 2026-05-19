@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Product - PickBench</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="product.html" data-screen-label="Product Detail">
+<div data-chrome></div>
+
+<main class="wrap" style="padding-top: 24px;" id="root"></main>
+
+<div data-foot></div>
+
+<script src="data.js"></script>
+<script src="partials.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const url = new URLSearchParams(location.search);
+  const id = url.get('id') || 'sony-wh1000xm5';
+  const p = window.FIL.get(id) || window.PRODUCTS[0];
+
+  // Build a synthetic rating histogram from stars
+  const totalR = p.reviews;
+  const dist = [0.62, 0.22, 0.09, 0.04, 0.03].map(x => Math.round(x * totalR));
+  if (p.stars < 4.4) { dist[0] -= 200; dist[1] += 100; dist[2] += 60; dist[3] += 40; }
+
+  const related = window.PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 3);
+
+  document.getElementById('root').innerHTML = `
+    <!-- Breadcrumb -->
+    <div class="mono" style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px;">
+      <a href="index.html" style="color: inherit;">PickBench</a> /
+      <a href="browse.html?cat=${p.cat.toLowerCase().replace(/ /g,'-')}" style="color: inherit;">${p.cat}</a> /
+      <span style="color: var(--ink);">${p.brand} ${p.name}</span>
+    </div>
+
+    <!-- HERO -->
+    <section data-screen-label="01 Product hero" style="display:grid; grid-template-columns: 1.05fr 1fr; gap: 56px; padding-bottom: 40px; border-bottom: 1px solid var(--ink);">
+      <div>
+        <img id="hero-img" src="${p.image}" alt="${p.brand} ${p.name}" loading="lazy" style="aspect-ratio: 4/3; width: 100%; object-fit: contain; background: #fff; padding: 4%; box-sizing: border-box; display: block; border: 1px solid var(--rule);" />
+        ${(p.gallery && p.gallery.length > 1) ? `
+        <div style="display:grid; grid-template-columns: repeat(${Math.min(5, p.gallery.length)}, 1fr); gap: 8px; margin-top: 8px;">
+          ${p.gallery.slice(0,5).map((src, i) => `<button type="button" data-src="${src}" class="thumb${i===0?' active':''}" style="all: unset; cursor: pointer; aspect-ratio: 1/1; width: 100%; background: #fff; padding: 6%; box-sizing: border-box; border: 1px solid var(--rule); display: block;${i===0 ? 'outline: 2px solid var(--signal);' : ''}"><img src="${src}" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: contain;" /></button>`).join('')}
+        </div>` : ''}
+      </div>
+      <div>
+        <div class="eyebrow">Reviewed ${new Date().toLocaleDateString('en-US',{month:'long', year:'numeric'})}</div>
+        <div class="pcard-cat" style="margin-top: 10px;">${p.cat} · ${p.subcat}</div>
+        <h1 class="h-display" style="font-size: 64px; margin: 8px 0 8px;">${p.brand}<br/>${p.name}</h1>
+        ${p.pick ? `<span class="pick" style="margin-bottom: 16px;">${p.pick}</span>` : ''}
+
+        <p style="font-size: 18px; color: var(--ink-2); line-height: 1.5; margin: 20px 0 28px; max-width: 520px;">${p.summary}</p>
+
+        <div style="display:flex; align-items:flex-start; gap: 24px; padding: 20px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);">
+          ${window.FIL.scoreChip(p, 'xl')}
+          <div style="flex: 1; padding-top: 4px;">
+            <div style="display:flex; align-items:baseline; gap: 12px; margin-bottom: 6px;">
+              
+            </div>
+            <div class="mono" style="font-size: 11px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase;">PickBench editorial score · ${p.tier === 'A' ? 'Recommended' : p.tier === 'B' ? 'Worth considering' : 'Skip'}</div>
+            <div style="margin-top: 14px; display:flex; align-items:baseline; gap: 10px;">
+              <span style="font-family: var(--serif); font-size: 38px; line-height: 1;">$${p.price}</span>
+              ${p.msrp > p.price ? `<span class="mono" style="color: var(--muted); text-decoration: line-through; font-size:14px;">$${p.msrp}</span><span class="mono" style="color: var(--good); font-size:12px;">SAVE $${p.msrp - p.price}</span>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+          <a class="btn signal" href="${window.FIL.amazonHref(p)}" target="_blank" rel="sponsored noopener">Buy on Amazon <span class="arrow">→</span></a>
+          <a class="btn ghost" href="compare.html?ids=${p.id}">Add to compare</a>
+          <button class="btn ghost" onclick="this.textContent = this.textContent.startsWith('★') ? 'Save' : '★ Saved'">Save</button>
+        </div>
+        <div class="mono" style="font-size: 11px; color: var(--muted); margin-top: 12px;">Amazon affiliate link - PickBench earns a commission on qualifying purchases at no extra cost to you.</div>
+      </div>
+    </section>
+
+    <!-- SUBSCORES + PROSCONS -->
+    <section data-screen-label="02 Scores" style="display: grid; grid-template-columns: 1.2fr 1.4fr; gap: 56px; padding: 48px 0; border-bottom: 1px solid var(--rule);">
+      <div>
+        <div class="rule-label" style="margin-bottom: 16px;">Subscore breakdown</div>
+        ${Object.entries(p.sub).map(([k,v]) => `
+          <div class="subscore">
+            <span class="label">${k}</span>
+            <span class="track"><span class="fill" style="width:${v}%; background: ${v >= 90 ? 'var(--good)' : v >= 80 ? 'var(--ink)' : 'var(--muted)'};"></span></span>
+            <span class="num">${v}</span>
+          </div>
+        `).join('')}
+        <p style="font-size: 12px; color: var(--muted); margin-top: 16px; line-height: 1.5;">Subscores are normalized to 0–100. Weighted into the overall by category (sound 30%, ANC 20%, comfort 20%, battery 15%, value 15%).</p>
+      </div>
+      <div>
+        <div class="rule-label" style="margin-bottom: 16px;">The verdict</div>
+        <div class="proscons">
+          <div class="pros">
+            <h4>What we love</h4>
+            <ul>${p.pros.map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="cons">
+            <h4>What we don't</h4>
+            <ul>${p.cons.map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <a class="btn ghost" style="margin-top: 16px;" href="review.html?id=${p.id}">Read the 4,200-word review →</a>
+      </div>
+    </section>
+
+    <!-- SPECS + REVIEWS -->
+    <section data-screen-label="03 Specs &amp; reviews" style="display:grid; grid-template-columns: 1fr 1.4fr; gap: 56px; padding: 48px 0; border-bottom: 1px solid var(--rule);">
+      <div>
+        <h2 class="h-display" style="font-size: 32px; margin: 0 0 16px;">Specifications</h2>
+        <table class="spec">
+          ${Object.entries(p.specs).map(([k,v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}
+        </table>
+      </div>
+
+      <div>
+        <h2 class="h-display" style="font-size: 32px; margin: 0 0 4px;">What buyers say</h2>
+        <p class="mono" style="font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin: 0 0 24px;">Read verified buyer reviews on Amazon</p>
+
+        <div style="padding: 28px; border: 1px solid var(--rule); background: var(--bg-2); margin-bottom: 16px;">
+          <p style="font-family: var(--serif); font-size: 22px; line-height: 1.35; margin: 0 0 16px;">For verified customer reviews, ratings, and Q&A, see this product on Amazon.</p>
+          <p style="font-size: 13px; color: var(--ink-2); line-height: 1.55; margin: 0 0 20px;">PickBench does not aggregate or display third-party customer reviews on this site. Our editorial score and pros/cons reflect PickBench's own testing.</p>
+          <a href="${window.FIL.amazonHref(p)}" target="_blank" rel="sponsored noopener" class="btn signal">View on Amazon -></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELATED -->
+    <section data-screen-label="04 Related" style="padding: 48px 0;">
+      <div class="section-head">
+        <h2>Also in ${p.cat}</h2>
+        <a class="more" href="compare.html?ids=${[p.id, ...related.map(r=>r.id)].join(',')}">Compare these →</a>
+      </div>
+      <div class="grid-3">
+        ${related.map(r => `
+          <article class="pcard">
+            <a class="cover" href="product.html?id=${r.id}">
+              ${window.FIL.productImage(r, { ratio: '16/9', classes: 'pcard-img' })}
+              ${r.pick ? `<div class="pcard-pick"><span class="pick">${r.pick}</span></div>` : ''}
+              <div class="pcard-body">
+                <div class="pcard-cat">${r.cat} · ${r.brand}</div>
+                <h3 class="pcard-title">${r.name}</h3>
+                <div class="pcard-meta">
+                  <span class="pcard-price">$${r.price}</span>
+                  ${window.FIL.scoreChip(r)}
+                </div>
+              </div>
+              </a>
+          </article>
+        `).join('')}
+      </div>
+    </section>
+  `;
+  document.title = `${p.brand} ${p.name} - PickBench`;
+
+  // Gallery thumbnail clicks swap the hero image
+  const hero = document.getElementById('hero-img');
+  document.querySelectorAll('.thumb').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const src = btn.getAttribute('data-src');
+      if (!src || !hero) return;
+      hero.src = src;
+      document.querySelectorAll('.thumb').forEach(b => b.style.outline = '');
+      btn.style.outline = '2px solid var(--signal)';
+    });
+  });
+});
+</script>
+</body>
+</html>

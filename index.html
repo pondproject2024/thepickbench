@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PickBench - Independent gadget reviews</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="index.html" data-screen-label="Homepage">
+<div data-chrome></div>
+
+<main class="wrap">
+  <!-- HERO -->
+  <section class="hero" data-screen-label="01 Hero" id="hero"></section>
+
+  <!-- TOP PICKS THIS WEEK -->
+  <section style="padding: 56px 0 24px;" data-screen-label="02 This week">
+    <div class="section-head">
+      <h2>This week's picks</h2>
+      <a class="more" href="top10.html">All rankings →</a>
+    </div>
+    <div class="grid-4" id="pick-grid"></div>
+  </section>
+
+  <!-- WHAT WE TEST -->
+  <section style="padding: 56px 0 16px; border-top: 1px solid var(--rule);" data-screen-label="03 Categories">
+    <div class="section-head">
+      <h2>By category</h2>
+      <a class="more" href="browse.html">Browse all →</a>
+    </div>
+    <div id="cat-strip" style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule);"></div>
+  </section>
+
+  <!-- TWO COLUMN: LATEST + SIDEBAR -->
+  <section style="padding: 48px 0; display:grid; grid-template-columns: 2fr 1fr; gap: 48px;" data-screen-label="03 Latest">
+    <div>
+      <div class="section-head">
+        <h2>Latest reviews</h2>
+        <span class="more">Latest reviews</span>
+      </div>
+      <div id="latest"></div>
+    </div>
+    <aside>
+      <div class="rule-label" style="margin-bottom: 14px;">Editor's note</div>
+      <p style="font-family: var(--serif); font-size: 22px; line-height: 1.3; margin: 0 0 16px;">
+        We don't take review units from manufacturers. Every product on PickBench is bought at retail with a credit card belonging to a person named Greg.
+      </p>
+      <p style="font-size: 13px; color: var(--muted); margin: 0 0 24px;">
+        Read about our independence policy and our testing rigs. Yes, the anechoic chamber is real. It cost more than a Honda Civic.
+      </p>
+      <a class="btn ghost" href="#">How we test →</a>
+
+      <hr class="rule" />
+
+      <div class="rule-label" style="margin-bottom: 14px;">The newsletter</div>
+      <p style="font-size: 13px; line-height: 1.5; margin: 0 0 12px;">One email Sundays. The week in gadgets, plus what we're testing next.</p>
+      <div style="display:flex; gap:6px;">
+        <input type="email" placeholder="you@domain.com" style="flex:1; padding:10px 12px; border:1px solid var(--rule-strong); background: var(--paper); font-family: var(--mono); font-size:12px; border-radius:2px;" />
+        <button class="btn signal">Subscribe</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- DATA TABLE TEASER -->
+  <section style="padding: 24px 0 16px;" data-screen-label="04 Compare strip">
+    <div class="section-head">
+      <h2>Compare anything</h2>
+      <a class="more" href="compare.html">Open compare tool →</a>
+    </div>
+    <div id="quick-compare"></div>
+  </section>
+</main>
+
+<div data-foot></div>
+
+<script src="data.js"></script>
+<script src="partials.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Hero: cover story = highest-scored product overall
+  const hero = window.PRODUCTS.slice().sort((a,b) => b.score - a.score)[0];
+  document.getElementById('hero').innerHTML = `
+    <div class="lead">
+      <div class="eyebrow">Editor's Top Pick</div>
+      <h1>${hero.brand} ${hero.name}</h1>
+      <p class="dek">${hero.summary}</p>
+      <div class="by">
+        <span class="mono" style="font-size:11px; letter-spacing:.1em; text-transform:uppercase;">${hero.cat}</span>
+        <span>·</span>
+        <span class="mono" style="font-size:11px; letter-spacing:.1em; text-transform:uppercase;">$${hero.price}</span>
+        <span>·</span>
+        <a href="product.html?id=${hero.id}">See details →</a>
+      </div>
+    </div>
+    <div class="art">${window.FIL.productImage(hero, { ratio: '1/1' })}</div>
+  `;
+
+  // Picks grid: feature #1 large + 3 smaller
+  const picks = window.PRODUCTS.filter(p => p.pick).slice(0, 4);
+  const [feat, ...rest] = picks;
+  document.getElementById('pick-grid').className = '';
+  document.getElementById('pick-grid').style.cssText = 'display:grid; grid-template-columns: 1.4fr 1fr; gap: 28px;';
+  document.getElementById('pick-grid').innerHTML = `
+    <article class="pcard" style="grid-row: span 1;">
+      <a class="cover" href="product.html?id=${feat.id}">
+        ${window.FIL.productImage(feat, { ratio: '21/9', classes: 'pcard-img' })}
+        <div class="pcard-pick"><span class="pick">${feat.pick}</span></div>
+        <div class="pcard-body" style="padding: 22px 24px 24px; gap: 8px;">
+          <div class="pcard-cat">${feat.cat} · ${feat.brand}</div>
+          <h3 class="pcard-title" style="font-size: 40px; line-height: 1.02;">${feat.name}</h3>
+          <p style="color:var(--ink-2); font-size:15px; margin:8px 0 0; line-height:1.55; max-width: 520px;">${feat.summary}</p>
+          <div class="pcard-meta" style="margin-top: 14px;">
+            <div style="display:flex; align-items:center; gap: 14px;">
+              <span class="pcard-price" style="font-size: 18px;">$${feat.price}</span>
+              ${window.FIL.scoreChip(feat, 'lg')}
+            </div>
+            </div>
+        </div>
+      </a>
+    </article>
+    <div style="display:flex; flex-direction:column; gap: 0; border-top: 1px solid var(--rule);">
+      ${rest.map(p => `
+        <a href="product.html?id=${p.id}" style="display:grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); color:inherit; text-decoration:none; align-items: start;">
+          ${window.FIL.productImage(p, { ratio: "1/1" })}
+          <div>
+            <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 4px;">
+              <span class="pick" style="font-size: 9px; padding: 2px 6px;">${p.pick}</span>
+              <span class="pcard-cat">${p.brand}</span>
+            </div>
+            <h3 class="serif" style="font-size: 24px; line-height: 1.05; margin: 0 0 6px; letter-spacing: -.01em; color: var(--ink); font-weight: 400;">${p.name}</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 8px;">
+              <span class="mono" style="font-size: 13px;">$${p.price}</span>
+              ${window.FIL.scoreChip(p)}
+            </div>
+          </div>
+        </a>
+      `).join('')}
+    </div>
+  `;
+
+  // Category strip
+  // Compute real product counts per category from the actual catalog
+  const categoryCounts = window.PRODUCTS.reduce((acc, p) => {
+    const slug = p.cat.toLowerCase().replace(/ /g, '-');
+    acc[slug] = (acc[slug] || 0) + 1;
+    return acc;
+  }, {});
+  document.getElementById('cat-strip').innerHTML = window.CATEGORIES
+    .filter(c => (categoryCounts[c.slug] || 0) > 0)
+    .slice(0,10).map(c => {
+      const n = categoryCounts[c.slug] || 0;
+      return `
+    <a href="browse.html?cat=${c.slug}" style="background: var(--paper); padding: 18px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; color: var(--ink); text-decoration: none; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-height: 110px; transition: background 120ms;" onmouseover="this.style.background='var(--bg-2)'" onmouseout="this.style.background='var(--paper)'">
+      <span class="serif" style="font-size: 28px; line-height: 1; letter-spacing: -.01em;">${c.name}</span>
+      <div style="display:flex; justify-content:space-between; align-items:end;">
+        <span class="mono" style="font-size:10px; letter-spacing:.14em; text-transform:uppercase; color: var(--muted);">${n} ${n === 1 ? 'review' : 'reviews'}</span>
+        <span class="mono" style="font-size: 16px; color: var(--muted);">→</span>
+      </div>
+    </a>
+  `;}).join('');
+
+  // Latest list (everything not in picks)
+  const latest = window.PRODUCTS.slice(0, 6);
+  document.getElementById('latest').innerHTML = latest.map((p, i) => `
+    <a href="product.html?id=${p.id}" style="display:grid; grid-template-columns: 90px 1fr auto; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--rule); color:inherit; text-decoration:none; align-items:start;">
+      ${window.FIL.productImage(p, { ratio: "1/1" })}
+      <div>
+        <div class="pcard-cat" style="margin-bottom:6px;">${p.cat} · Review</div>
+        <h3 style="font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1; margin: 0 0 6px; letter-spacing:-0.01em;">${p.brand} ${p.name}</h3>
+        <p style="margin:0; color: var(--ink-2); font-size:14px; line-height:1.5;">${p.summary}</p>
+        <div class="mono" style="font-size:11px; letter-spacing:.06em; color: var(--muted); margin-top: 10px;">${new Date(2026, 4, 11-i).toLocaleDateString('en-US',{month:'short', day:'numeric'})}</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+        ${window.FIL.scoreChip(p, 'lg')}
+        <span class="mono tab-num" style="font-size:12px; color:var(--ink);">$${p.price}</span>
+      </div>
+    </a>
+  `).join('');
+
+  // Quick compare table
+  const cmp = window.PRODUCTS.slice(0, 5);
+  document.getElementById('quick-compare').innerHTML = `
+    <table class="compare">
+      <thead>
+        <tr>
+          <th class="col-label">Product</th>
+          <th class="col-label">Category</th>
+          <th class="col-label">Score</th>
+          <th class="col-label">Price</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${cmp.map(p => `
+          <tr>
+            <td><strong>${p.brand} ${p.name}</strong><div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px;">${p.subcat}</div></td>
+            <

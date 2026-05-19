@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"/><title>PickBench — Products Self-Test</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; background: #f4f5f7; color: #2a2e35; }
+  h1 { font-size: 32px; margin: 0 0 8px; }
+  .status { background: white; border: 1px solid #ccc; padding: 16px; margin-bottom: 24px; font-family: monospace; font-size: 14px; white-space: pre-wrap; }
+  .ok { color: #0a7c2f; }
+  .err { color: #c0392b; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: white; border: 1px solid #ccc; padding: 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .card .cat { color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .card .meta { display: flex; justify-content: space-between; margin-top: 12px; font-family: monospace; }
+  .card .score { background: #fef3c7; border: 1px solid #fbbf24; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
+  .card .price { font-size: 16px; }
+  .buy { display: inline-block; margin-top: 12px; padding: 8px 12px; background: #fbbf24; color: #1a1a1a; text-decoration: none; font-weight: 500; border-radius: 4px; font-size: 13px; }
+</style></head>
+<body>
+<h1>PickBench Self-Test</h1>
+<div class="status" id="status">Loading...</div>
+<div class="grid" id="grid"></div>
+
+<script src="data.js"></script>
+<script>
+  const status = document.getElementById('status');
+  const grid = document.getElementById('grid');
+  const log = [];
+  function ok(msg) { log.push('[OK] ' + msg); }
+  function err(msg) { log.push('[ERR] ' + msg); }
+  try {
+    if (typeof window.PRODUCTS === 'undefined') { err('window.PRODUCTS is undefined — data.js did NOT load. Check console for 404 on data.js.'); }
+    else { ok('data.js loaded'); ok('window.PRODUCTS.length = ' + window.PRODUCTS.length); }
+    if (typeof window.FIL === 'undefined') { err('window.FIL is undefined'); }
+    else { ok('window.FIL helpers available: ' + Object.keys(window.FIL).join(', ')); }
+
+    if (window.PRODUCTS && window.PRODUCTS.length) {
+      grid.innerHTML = window.PRODUCTS.slice(0, 12).map(p => `
+        <div class="card">
+          <div class="cat">${p.cat} · ${p.brand}</div>
+          <h3>${p.name}</h3>
+          <p style="margin: 0; font-size: 14px; color: #555;">${p.summary.slice(0, 100)}...</p>
+          <div class="meta">
+            <span class="price">$${p.price}</span>
+            <span class="score">${p.score}/100</span>
+          </div>
+          <a class="buy" href="${window.FIL.amazonHref(p)}" target="_blank" rel="sponsored noopener">Buy on Amazon →</a>
+        </div>
+      `).join('');
+      ok('Rendered ' + Math.min(12, window.PRODUCTS.length) + ' product cards to the page below');
+    }
+  } catch(e) {
+    err('Exception: ' + e.message + '\n' + e.stack);
+  }
+  status.innerHTML = log.map(line => line.startsWith('[OK]') ? '<span class="ok">' + line + '</span>' : '<span class="err">' + line + '</span>').join('\n');
+</script>
+</body></html>

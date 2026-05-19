@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"/><title>PickBench Products - Self-Contained Test</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; background: #f4f5f7; color: #2a2e35; }
+  h1 { font-size: 32px; margin: 0 0 8px; }
+  .status { background: white; border: 1px solid #ccc; padding: 16px; margin-bottom: 24px; font-family: monospace; font-size: 13px; white-space: pre-wrap; }
+  .ok { color: #0a7c2f; }
+  .err { color: #c0392b; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: white; border: 1px solid #ccc; padding: 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .card .cat { color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .card .meta { display: flex; justify-content: space-between; margin-top: 12px; font-family: monospace; }
+  .card .score { background: #fef3c7; border: 1px solid #fbbf24; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
+  .card .price { font-size: 16px; }
+  .buy { display: inline-block; margin-top: 12px; padding: 8px 12px; background: #fbbf24; color: #1a1a1a; text-decoration: none; font-weight: 500; border-radius: 4px; font-size: 13px; }
+</style></head>
+<body>
+<h1>PickBench - All 52 Products (Self-Contained)</h1>
+<div class="status" id="status">Loading...</div>
+<div class="grid" id="grid"></div>
+
+<script>
+// PickBench - product catalog. Real consumer-electronics products (2024–2026 era).
+// Editorial scores, pros/cons and prose are PickBench's editorial judgment.
+// Affiliate links use the AFF_TAG below.
+
+window.AFF_TAG = "atozranking-20"; // Amazon Associates tag (placeholder - replace at deploy)
+
+window.CATEGORIES = [
+  { slug: "headphones",   name: "Headphones",   count: 47 },
+  { slug: "earbuds",      name: "Earbuds",      count: 38 },
+  { slug: "laptops",      name: "Laptops",      count: 62 },
+  { slug: "monitors",     name: "Monitors",     count: 51 },
+  { slug: "smartwatches", name: "Smartwatches", count: 29 },
+  { slug: "cameras",      name: "Cameras",      count: 34 },
+  { slug: "speakers",     name: "Speakers",     count: 26 },
+  { slug: "smart-home",   name: "Smart Home",   count: 88 },
+  { slug: "phones",       name: "Phones",       count: 41 },
+  { slug: "keyboards",    name: "Keyboards",    count: 73 },
+];
+
+const _names = ["Diego R.","Sarah K.","Mateo V.","Priya N.","James T.","Annika H.","Reza M.","Theo P.","Mira L.","Brent C.","Yuki S.","Olivia D.","Marcus B.","Hana J.","Cole W.","Sasha O.","Iris G.","Tobias E."];
+
+window.PRODUCTS = [
+  // ============== HEADPHONES ==============
+  { id: "sony-wh1000xm5", name: "WH-1000XM5", brand: "Sony", cat: "Headphones", subcat: "Wireless Over-Ear", price: 348, msrp: 399, asin: "B09XS7JWHH", score: 92, stars: 4.6, reviews: 31840, tier: "A", pick: "Top Pick", released: "2022-05",
+    sub: { sound: 92, comfort: 94, anc: 96, battery: 88, mic: 86, value: 84 },
+    pros: ["Class-leading active noise cancelation in the 100–400 Hz band","Auto-pause on speech detection actually works","30-hour battery, USB-C fast charge (3 min → 3 hrs)"],
+    cons: ["Cups don't fold flat - case is larger than the XM4's","Touch controls trigger on a wool beanie","Bass is polite by default, needs EQ adjustment"],
+    summary: "The headphone we keep coming back to. Quietest cabin we've measured in a consumer ANC headphone, and the most comfortable for sustained wear.",
+    specs: { "Driver": "30 mm dynamic, carbon-fiber composite", "ANC": "Dual processor, 8-mic adaptive", "Battery": "30 hours (ANC on)", "Charging": "USB-C, 3 min → 3 hours", "Codecs": "LDAC, AAC, SBC", "Multipoint": "Yes (2 devices)", "Weight": "250 g", "Warranty": "1 year" },
+    color: "Black, Silver, Midnight Blue" },
+  { id: "bose-qc-ultra", name: "QuietComfort Ultra", brand: "Bose", cat: "Headphones", subcat: "Wireless Over-Ear", price: 379, msrp: 429, asin: "B0CCNDB1FQ", score: 90, stars: 4.5, reviews: 14210, tier: "A", pick: "Best for Calls", released: "2023-10",
+    sub: { sound: 88, comfort: 96, anc: 94, battery: 78, mic: 92, value: 80 },
+    pros: ["Lightest premium ANC at 254g - disappears on your head","Immersive Audio is the first spatial implementation we'd actually use","Physical button controls"],
+    cons: ["Battery trails the XM5 (24h vs 30h)","No aptX, no LDAC","Premium price for incremental ANC gains"],
+    summary: "The most comfortable ANC headphone Bose has ever made. If you spend more than two hours a day on calls, this is the headphone.",
+    specs: { "Driver": "35 mm dynamic", "ANC": "CustomTune, 8-mic array", "Battery": "24 hours (ANC on), 18 with Immersive Audio", "Charging": "USB-C, 15 min → 2.5 hours", "Codecs": "aptX Adaptive, AAC, SBC", "Multipoint": "Yes (2 devices)", "Weight": "254 g", "Warranty": "1 year" },
+    color: "Black, White Smoke, Driftwood Sand" },
+  { id: "apple-airpods-max", name: "AirPods Max (USB-C)", brand: "Apple", cat: "Headphones", subcat: "Wireless Over-Ear", price: 479, msrp: 549, asin: "B0DGJB67KC", score: 86, stars: 4.5, reviews: 26110, tier: "B", pick: null, released: "2024-09",
+    sub: { sound: 92, comfort: 84, anc: 90, battery: 70, mic: 84, value: 60 },
+    pros: ["Reference-grade tuning, especially at high volumes","Build quality is unmatched (machined aluminum)","USB-C lossless to Vision Pro / Mac"],
+    cons: ["384g - heaviest premium ANC headphone we test","Smart Case offers approximately zero protection","AAC-only over Bluetooth"],
+    summary: "Sounds incredible, looks incredible, weighs incredible. If you live inside the Apple ecosystem and never carry a bag, you'll love them.",
+    specs: { "Driver": "40 mm dynamic, dual neodymium ring magnet", "ANC": "Adaptive EQ, 8-mic Active", "Battery": "20 hours (ANC on)", "Charging": "USB-C", "Codecs": "AAC, USB-C lossless", "Weight": "384 g", "Warranty": "1 year" },
+    color: "Midnight, Starlight, Blue, Purple, Orange" },
+  { id: "sennheiser-momentum-4", name: "Momentum 4 Wireless", brand: "Sennheiser", cat: "Headphones", subcat: "Wireless Over-Ear", price: 299, msrp: 379, asin: "B0B6F7H4DR", score: 89, stars: 4.4, reviews: 8420, tier: "A", pick: "Longest Battery", released: "2022-08",
+    sub: { sound: 94, comfort: 90, anc: 84, battery: 98, mic: 78, value: 88 },
+    pros: ["60-hour battery is legitimately industry-leading","Warm but resolving tuning","Excellent companion app with parametric EQ"],
+    cons: ["ANC is a clear step behind Sony/Bose","Hinges feel less premium than the price","Mic on calls is mediocre"],
+    summary: "If battery anxiety drives your purchases, stop here. 60 hours is the new bar; nothing else gets close.",
+    specs: { "Driver": "42 mm dynamic transducer", "ANC": "Adaptive Hybrid, 4-mic", "Battery": "60 hours (ANC on)", "Charging": "USB-C, 10 min → 6 hours", "Codecs": "aptX Adaptive, AAC, SBC", "Multipoint": "Yes", "Weight": "293 g", "Warranty": "2 years" },
+    color: "Black, White, Denim, Copper" },
+  { id: "bowers-px8", name: "Px8", brand: "Bowers & Wilkins", cat: "Headphones", subcat: "Luxury Wireless", price: 549, msrp: 699, asin: "B0BB7BBSZH", score: 87, stars: 4.4, reviews: 1820, tier: "B", pick: null, released: "2022-09",
+    sub: { sound: 96, comfort: 82, anc: 80, battery: 80, mic: 76, value: 64 },
+    pros: ["Audiophile-grade DSP tuning","Nappa leather pads and aluminum arms","24-bit lossless over USB-C"],
+    cons: ["ANC clearly trails Sony and Bose","Clamp force is high - first week is tight","Heavy at 320g"],
+    summary: "A status symbol that happens to sound incredible. If sound is everything and you don't fly much, the Px8 is special.",
+    specs: { "Driver": "40 mm angled, carbon-fiber composite", "ANC": "Adaptive, 6-mic", "Battery": "30 hours", "Charging": "USB-C", "Codecs": "aptX Adaptive, aptX HD, AAC", "Weight": "320 g", "Warranty": "2 years" },
+    color: "Black, Tan, Royal Burgundy" },
+  { id: "beats-studio-pro", name: "Studio Pro", brand: "Beats", cat: "Headphones", subcat: "Wireless Over-Ear", price: 199, msrp: 349, asin: "B0C7K9XQXX", score: 79, stars: 4.3, reviews: 18230, tier: "B", pick: "Best Cross-Platform", released: "2023-07",
+    sub: { sound: 80, comfort: 82, anc: 76, battery: 78, mic: 78, value: 88 },
+    pros: ["USB-C lossless with on-device DAC","Pairing works one-touch on iOS and Android","$199 sale price makes them a steal"],
+    cons: ["Clamp force is high for larger heads","ANC is mid-tier vs Sony/Bose","No multipoint"],
+    summary: "Beats grew up. The Studio Pro is a genuinely good $200 headphone with the best cross-platform pairing of any wireless model.",
+    specs: { "Driver": "40 mm dynamic", "ANC": "Active, dual-mode", "Battery": "40 hours (ANC off), 24 (on)", "Charging": "USB-C", "Codecs": "AAC, USB-C lossless", "Weight": "260 g" },
+    color: "Black, Navy, Sandstone, Deep Brown" },
+  { id: "audio-technica-m50xbt2", name: "ATH-M50xBT2", brand: "Audio-Technica", cat: "Headphones", subcat: "Wireless Studio", price: 169, msrp: 199, asin: "B09GLN7VZJ", score: 80, stars: 4.5, reviews: 6740, tier: "B", pick: "Best Under $200", released: "2022-04",
+    sub: { sound: 88, comfort: 76, anc: 0, battery: 90, mic: 70, value: 92 },
+    pros: ["Studio reference tuning at a wireless price","50-hour battery","USB-C audio + 3.5mm wired"],
+    cons: ["No active noise canceling","Pads are pleather - expect 2-year replacement","Calls are average"],
+    summary: "The M50x is the studio standard. The wireless version keeps the sound and adds 50-hour battery.",
+    specs: { "Driver": "45 mm with rare-earth magnets", "ANC": "None (passive isolation)", "Battery": "50 hours", "Charging": "USB-C", "Codecs": "LDAC, aptX, AAC, SBC", "Weight": "307 g" },
+    color: "Black" },
+
+  // ============== EARBUDS ==============
+  { id: "airpods-pro-2-usbc", name: "AirPods Pro 2 (USB-C)", brand: "Apple", cat: "Earbuds", subcat: "True Wireless", price: 199, msrp: 249, asin: "B0CHWRXH8B", score: 91, stars: 4.7, reviews: 41560, tier: "A", pick: "Top Pick (iOS)", released: "2023-09",
+    sub: { sound: 88, comfort: 92, anc: 96, battery: 80, mic: 88, value: 88 },
+    pros: ["Adaptive Audio + Transparency are the new gold standard","Best iOS ecosystem integration of any earbud","USB-C case with MagSafe and Apple Watch charging"],
+    cons: ["iOS-only for full feature set","No high-resolution codec","Battery improvement over Pro 1 is modest"],
+    summary: "If you're on iOS, this is the easiest recommendation we make. Adaptive Audio blends ANC and Transparency without you touching anything.",
+    specs: { "Driver": "Custom dynamic + amplifier", "Chip": "Apple H2", "ANC": "Adaptive + Conversation Awareness", "Battery": "6 hr buds / 30 hr case (ANC on)", "Charging": "USB-C, Qi, MagSafe, Apple Watch", "IP rating": "IP54", "Weight": "5.3 g per bud" },
+    color: "White" },
+  { id: "sony-wf1000xm5", name: "WF-1000XM5", brand: "Sony", cat: "Earbuds", subcat: "True Wireless", price: 248, msrp: 299, asin: "B0C33XXS5Y", score: 90, stars: 4.4, reviews: 8910, tier: "A", pick: "Top Pick (Android)", released: "2023-07",
+    sub: { sound: 94, comfort: 90, anc: 94, battery: 82, mic: 84, value: 84 },
+    pros: ["Best-sounding TWS on the market with LDAC","ANC matches the over-ear XM5","25% smaller than the XM4"],
+    cons: ["No wireless charging on case","Foam tips required for best seal","App-heavy for full features"],
+    summary: "The earbud Sony fans have been waiting for. Smaller, lighter, better-sounding, with the same flagship ANC as last gen.",
+    specs: { "Driver": "8.4 mm Dynamic Driver X", "ANC": "Dual processor, 6-mic", "Battery": "8 hr / 24 hr case", "Charging": "USB-C only", "Codecs": "LDAC, AAC, SBC", "Multipoint": "Yes (2 devices)", "Weight": "5.9 g per bud" },
+    color: "Black, Platinum Silver" },
+  { id: "bose-qc-ultra-earbuds", name: "QuietComfort Ultra Earbuds", brand: "Bose", cat: "Earbuds", subcat: "True Wireless", price: 249, msrp: 299, asin: "B0CCZ243W5", score: 88, stars: 4.4, reviews: 5410, tier: "A", pick: "Best ANC", released: "2023-10",
+    sub: { sound: 84, comfort: 94, anc: 98, battery: 78, mic: 86, value: 80 },
+    pros: ["Deepest ANC of any earbud we test (measured)","Stay-secure tip + fin design","Immersive Audio rivals the over-ear Ultra"],
+    cons: ["Case is larger than AirPods","No aptX HD or LDAC","Battery shorter than XM5 with ANC on"],
+    summary: "The earbuds for people who need silence first. ANC depth is class-leading and the fit stays put through workouts.",
+    specs: { "Driver": "Custom Bose dynamic", "ANC": "CustomTune adaptive", "Battery": "6 hr / 24 hr case", "Charging": "USB-C, Qi", "Codecs": "aptX Adaptive, AAC, SBC", "IP rating": "IPX4", "Weight": "6.2 g per bud" },
+    color: "Black, White Smoke, Lunar Blue" },
+  { id: "samsung-buds3-pro", name: "Galaxy Buds3 Pro", brand: "Samsung", cat: "Earbuds", subcat: "True Wireless", price: 219, msrp: 249, asin: "B0D6T81MTC", score: 84, stars: 4.2, reviews: 4180, tier: "B", pick: null, released: "2024-07",
+    sub: { sound: 88, comfort: 84, anc: 86, battery: 80, mic: 82, value: 82 },
+    pros: ["Stem design with LED - looks distinctive","24-bit hi-res audio on Galaxy phones","Galaxy ecosystem auto-switching"],
+    cons: ["Best features locked to Samsung phones","Fit-sensitive design","Slow firmware update history"],
+    summary: "On a Samsung phone, these are the best companion buds you can buy. Off Samsung, they're a fine but unremarkable $250 earbud.",
+    specs: { "Driver": "Dual: 10.5 mm + 6.1 mm planar tweeter", "ANC": "Adaptive, AI-based", "Battery": "7 hr / 30 hr case", "Charging": "USB-C, Qi", "Codecs": "SSC Hi-Fi, AAC, SBC", "IP rating": "IP57", "Weight": "5.4 g per bud" },
+    color: "Silver, White" },
+  { id: "pixel-buds-pro-2", name: "Pixel Buds Pro 2", brand: "Google", cat: "Earbuds", subcat: "True Wireless", price: 199, msrp: 229, asin: "B0DB7GKM78", score: 86, stars: 4.3, reviews: 3210, tier: "B", pick: "Top Pick (Pixel)", released: "2024-08",
+    sub: { sound: 84, comfort: 92, anc: 88, battery: 84, mic: 86, value: 86 },
+    pros: ["27% smaller than Pro 1 - best fit in the category","Gemini integration is the first useful AI on earbuds","Tensor A1 chip = no audio compression artifacts"],
+    cons: ["Spatial audio still feels processed","No LDAC","Stem-less stick-out is divisive"],
+    summary: "The Pixel Buds Pro 2 finally fit. They're smaller, lighter, and the Tensor A1 chip means rock-solid connection on any phone.",
+    specs: { "Driver": "11 mm custom dynamic", "Chip": "Tensor A1", "ANC": "Silent Seal 2.0", "Battery": "8 hr / 30 hr case", "Charging": "USB-C, Qi", "IP rating": "IP54", "Weight": "4.7 g per bud" },
+    color: "Hazel, Porcelain, Wintergreen, Peony" },
+  { id: "jabra-elite-10", name: "Elite 10 Gen 2", brand: "Jabra", cat: "Earbuds", subcat: "True Wireless", price: 229, msrp: 279, asin: "B0DBC5ZQF8", score: 83, stars: 4.2, reviews: 2980, tier: "B", pick: "Best for Calls", released: "2024-08",
+    sub: { sound: 80, comfort: 86, anc: 80, battery: 84, mic: 92, value: 84 },
+    pros: ["6-mic call quality is the best in TWS","ComfortFit semi-open design","Spatial Sound by Dolby"],
+    cons: ["ANC is mid-tier","Sound profile is conservative","Bass is light for the price"],
+    summary: "If you spend half your day on calls and the other half listening, the Elite 10 is purpose-built for you.",
+    specs: { "Driver": "10 mm", "ANC": "Adaptive Hybrid", "Battery": "8 hr / 27 hr case", "Charging": "USB-C, Qi", "Codecs": "LE Audio (LC3), AAC, SBC", "IP rating": "IP57", "Weight": "5.7 g per bud" },
+    color: "Black, Soft White, Titanium Black, Cocoa" },
+
+  // ============== LAPTOPS ==============
+  { id: "macbook-pro-14-m4", name: "MacBook Pro 14 (M4 Pro)", brand: "Apple", cat: "Laptops", subcat: "14-inch Pro", price: 1999, msrp: 1999, asin: "B0DLHRRPDM", score: 95, stars: 4.8, reviews: 5210, tier: "A", pick: "Editor's Pick", released: "2024-11",
+    sub: { performance: 96, display: 96, battery: 94, build: 96, keyboard: 92, value: 78 },
+    pros: ["Best display on any laptop (mini-LED + ProMotion + nano-texture)","M4 Pro performance/watt is unmatched","22-hour real-world battery for office work"],
+    cons: ["Base configs still ship with 512 GB SSD","Repairability remains poor","Memory and storage upgrades are aggressive"],
+    summary: "If we could only own one laptop in 2026, it would be this one. Nothing else is close on display, battery, or sustained performance.",
+    specs: { "CPU": "Apple M4 Pro (12-core)", "GPU": "16-core integrated", "Display": "14.2\" mini-LED, 3024×1964, 120 Hz ProMotion, 1600 nits HDR", "Memory": "24 GB unified (up to 48 GB)", "Storage": "512 GB SSD (up to 4 TB)", "Battery": "22 hr video, 72.4 Wh", "Weight": "1.60 kg", "Ports": "3× USB-C/TB4, HDMI 2.1, SDXC, MagSafe 3" },
+    color: "Space Black, Silver" },
+  { id: "macbook-air-13-m3", name: "MacBook Air 13 (M3)", brand: "Apple", cat: "Laptops", subcat: "13-inch Ultraportable", price: 999, msrp: 1099, asin: "B0CX23GFMG", score: 93, stars: 4.7, reviews: 12480, tier: "A", pick: "Best Ultraportable", released: "2024-03",
+    sub: { performance: 88, display: 88, battery: 96, build: 94, keyboard: 92, value: 92 },
+    pros: ["Best price-to-performance Mac of all time at $999","18-hour real-world battery","Fanless silence"],
+    cons: ["8 GB RAM base config is mean in 2026","Wedge-less design polarizes","Only two USB-C ports"],
+    summary: "The default recommendation for anyone who isn't doing pro media work. Stunning battery, zero noise, and a real keyboard.",
+    specs: { "CPU": "Apple M3 (8-core)", "GPU": "8 or 10-core integrated", "Display": "13.6\" Liquid Retina, 2560×1664, 60 Hz", "Memory": "8 GB (up to 24 GB)", "Storage": "256 GB (up to 2 TB)", "Battery": "18 hr web, 52.6 Wh", "Weight": "1.24 kg", "Ports": "2× USB-C/TB3, MagSafe 3" },
+    color: "Midnight, Starlight, Space Gray, Silver" },
+  { id: "dell-xps-14", name: "XPS 14 (9440)", brand: "Dell", cat: "Laptops", subcat: "14-inch Premium", price: 1499, msrp: 1799, asin: "B0CXSYS35Z", score: 86, stars: 4.2, reviews: 1820, tier: "B", pick: null, released: "2024-02",
+    sub: { performance: 88, display: 90, battery: 78, build: 90, keyboard: 76, value: 78 },
+    pros: ["OLED option is reference-grade","Beautiful CNC aluminum chassis","Available with NVIDIA RTX graphics"],
+    cons: ["Capacitive function-key strip is widely disliked","Battery trails MacBook by 6+ hours","Coil whine reported on some units"],
+    summary: "The best-looking Windows laptop, hampered by the function-key strip and a thirsty Intel chip.",
+    specs: { "CPU": "Intel Core Ultra 7 155H", "GPU": "Integrated Arc or RTX 4050", "Display": "14.5\" OLED 3.2K 120Hz (optional)", "Memory": "16 GB or 32 GB LPDDR5X", "Storage": "512 GB or 1 TB NVMe", "Battery": "12 hr web, 70 Wh", "Weight": "1.74 kg", "Ports": "3× USB-C/TB4, microSD" },
+    color: "Platinum, Graphite" },
+  { id: "thinkpad-x1-carbon-g12", name: "ThinkPad X1 Carbon Gen 12", brand: "Lenovo", cat: "Laptops", subcat: "14-inch Business", price: 1599, msrp: 2099, asin: "B0CTQGJ8GP", score: 88, stars: 4.4, reviews: 2410, tier: "A", pick: "Best Business", released: "2024-04",
+    sub: { performance: 84, display: 84, battery: 86, build: 94, keyboard: 98, value: 84 },
+    pros: ["Best laptop keyboard, period","Carbon-fiber chassis at 1.09 kg","User-serviceable M.2 storage"],
+    cons: ["Display options trail competitors","Speakers are tinny","Webcam is acceptable but not great"],
+    summary: "If you type all day for a living, the X1 Carbon is the laptop. The keyboard alone is worth the premium.",
+    specs: { "CPU": "Intel Core Ultra 7 165U", "GPU": "Intel Arc", "Display": "14\" 2.8K OLED or WUXGA", "Memory": "16 GB or 32 GB LPDDR5X", "Storage": "Up to 2 TB NVMe (user-serviceable)", "Battery": "16 hr web, 57 Wh", "Weight": "1.09 kg", "Ports": "2× USB-C/TB4, 2× USB-A, HDMI" },
+    color: "Eclipse Black" },
+  { id: "framework-13", name: "Framework Laptop 13 (Ryzen)", brand: "Framework", cat: "Laptops", subcat: "13-inch Modular", price: 1099, msrp: 1199, asin: "Framework+Laptop+13+Ryzen", score: 84, stars: 4.4, reviews: 940, tier: "B", pick: "Most Repairable", released: "2024-04",
+    sub: { performance: 84, display: 80, battery: 76, build: 80, keyboard: 84, value: 94 },
+    pros: ["10/10 iFixit repairability score","Swappable I/O cards on all four sides","Linux runs flawlessly"],
+    cons: ["Battery life trails class leaders","Display is competent, not spectacular","Speakers are mediocre"],
+    summary: "The only laptop you can truly upgrade. If you keep things for 8+ years, this is the one.",
+    specs: { "CPU": "AMD Ryzen 5 7640U / 7840U", "GPU": "AMD Radeon 760M", "Display": "13.5\" 2256×1504, 120 Hz", "Memory": "User-upgradable DDR5 (up to 96 GB)", "Storage": "User-replaceable M.2 (up to 8 TB)", "Battery": "9 hr, 61 Wh (user-replaceable)", "Weight": "1.30 kg", "Ports": "4× modular expansion card slots" },
+    color: "Silver" },
+  { id: "asus-zenbook-s14", name: "Zenbook S 14", brand: "ASUS", cat: "Laptops", subcat: "14-inch Ultraportable", price: 1499, msrp: 1499, asin: "B0DGD8DJBD", score: 86, stars: 4.3, reviews: 740, tier: "B", pick: null, released: "2024-09",
+    sub: { performance: 86, display: 92, battery: 88, build: 88, keyboard: 82, value: 84 },
+    pros: ["Lunar Lake = MacBook Air-class battery on Windows","120 Hz OLED display","Ceraluminum chassis is unique and gorgeous"],
+    cons: ["Soldered memory caps at 32 GB","Speakers below class","Trackpad palm rejection inconsistent"],
+    summary: "Intel finally caught up. The Zenbook S 14 with Lunar Lake is the closest a Windows laptop has come to MacBook Air battery.",
+    specs: { "CPU": "Intel Core Ultra 7 258V (Lunar Lake)", "GPU": "Intel Arc 140V", "Display": "14\" OLED 2880×1800, 120 Hz", "Memory": "32 GB LPDDR5X (soldered)", "Storage": "1 TB NVMe", "Battery": "16 hr web, 72 Wh", "Weight": "1.20 kg", "Ports": "2× TB4, USB-A, HDMI, SD" },
+    color: "Scandinavian White, Zumaia Gray" },
+  { id: "surface-laptop-7", name: "Surface Laptop 7 (15)", brand: "Microsoft", cat: "Laptops", subcat: "15-inch Premium", price: 1399, msrp: 1499, asin: "B0D2WGZP6F", score: 84, stars: 4.2, reviews: 1620, tier: "B", pick: null, released: "2024-06",
+    sub: { performance: 88, display: 84, battery: 90, build: 88, keyboard: 86, value: 80 },
+    pros: ["Snapdragon X Elite battery is exceptional (18 hours)","Fanless, silent operation","Touchscreen with stylus support"],
+    cons: ["ARM compatibility still has edge cases","No discrete GPU option","Display tops out at 120 Hz IPS"],
+    summary: "The first ARM Windows laptop that doesn't require asterisks. Battery is class-leading; just check your software compatibility.",
+    specs: { "CPU": "Snapdragon X Elite (X1E-80-100)", "GPU": "Qualcomm Adreno", "Display": "15\" 2496×1664, 120 Hz, touch", "Memory": "16 GB LPDDR5X", "Storage": "512 GB NVMe", "Battery": "18 hr local video, 66 Wh", "Weight": "1.66 kg", "Ports": "2× USB-C/USB4, USB-A, Surface Connect" },
+    color: "Platinum, Black, Sapphire, Dune" },
+
+  // ============== MONITORS ==============
+  { id: "lg-c4-42", name: "C4 OLED 42\"", brand: "LG", cat: "Monitors", subcat: "42-inch OLED", price: 996, msrp: 1499, asin: "B0CT4FXZ2T", score: 93, stars: 4.6, reviews: 4710, tier: "A", pick: "Top Pick", released: "2024-03",
+    sub: { picture: 98, response: 100, hdr: 96, ergonomics: 70, value: 92 },
+    pros: ["Best picture quality at this size, full stop","0.1ms pixel response, 144 Hz with G-Sync","Brightness boost over C3 (1000+ nits peak)"],
+    cons: ["No height adjustment - sits low","Burn-in policy is 5 years","Glossy finish is a fingerprint magnet"],
+    summary: "The dream desk display if you have the space. Reference-grade picture, console-perfect HDR, and a price that finally makes sense.",
+    specs: { "Panel": "42\" WOLED, 3840×2160", "Refresh": "144 Hz", "Response": "0.1 ms GtG", "HDR": "Dolby Vision, HDR10, HLG", "Color": "98.5% DCI-P3", "Ports": "4× HDMI 2.1, 3× USB", "Sync": "G-SYNC Compatible, FreeSync Premium", "Burn-in policy": "5 years" },
+    color: "Black" },
+  { id: "dell-u2725qe", name: "UltraSharp U2725QE", brand: "Dell", cat: "Monitors", subcat: "27-inch 4K", price: 699, msrp: 789, asin: "B0DH6S87HF", score: 89, stars: 4.4, reviews: 1820, tier: "A", pick: "Best Productivity", released: "2024-09",
+    sub: { picture: 88, response: 86, hdr: 80, ergonomics: 96, value: 92 },
+    pros: ["IPS Black panel = 3000:1 contrast (2× normal IPS)","Thunderbolt 4 with 140W PD","Ergonomics are unbeatable: pivot, swivel, tilt, height"],
+    cons: ["Not for HDR gaming","120 Hz cap (not 144)","USB-C hub limits if using TB chain"],
+    summary: "The 'just buy this one' productivity monitor. TB4 powers your laptop and handles your dock with one cable.",
+    specs: { "Panel": "27\" IPS Black, 3840×2160", "Refresh": "120 Hz", "Response": "5 ms GtG", "HDR": "DisplayHDR 600", "Color": "99% sRGB, 99% DCI-P3", "Ports": "TB4 (140 W PD), HDMI 2.1, DP 1.4, RJ-45", "Adjust": "Tilt, swivel, height, pivot", "VESA": "100×100" },
+    color: "Silver" },
+  { id: "asus-pa32ucxr", name: "ProArt PA32UCXR", brand: "ASUS", cat: "Monitors", subcat: "32-inch HDR Reference", price: 2799, msrp: 3299, asin: "B0CCFCDQ3J", score: 95, stars: 4.7, reviews: 220, tier: "A", pick: "Best Reference", released: "2023-09",
+    sub: { picture: 100, response: 84, hdr: 100, ergonomics: 92, value: 70 },
+    pros: ["1152-zone mini-LED with DisplayHDR 1600","Hardware calibration sensor included","Industry-standard color accuracy (ΔE < 1)"],
+    cons: ["Price is prohibitive for non-pros","120 Hz cap, not for gaming","Glossy bezel attracts dust"],
+    summary: "If your work depends on color, this is the monitor. Factory-calibrated, sensor-included, true 10-bit panel.",
+    specs: { "Panel": "32\" mini-LED IPS, 3840×2160", "Refresh": "120 Hz", "HDR": "DisplayHDR 1600", "Color": "97% Rec.2020, 99.5% DCI-P3", "Brightness": "1000 nits typical, 1600 peak", "Calibration": "Built-in motorized colorimeter", "Ports": "Thunderbolt 4 (90 W), HDMI 2.1, DP 1.4" },
+    color: "Black" },
+  { id: "samsung-oled-g8", name: "Odyssey OLED G8", brand: "Samsung", cat: "Monitors", subcat: "32-inch OLED Gaming", price: 1099, msrp: 1299, asin: "B0DBZNNPVL", score: 91, stars: 4.5, reviews: 1110, tier: "A", pick: "Best Gaming", released: "2024-08",
+    sub: { picture: 96, response: 100, hdr: 92, ergonomics: 84, value: 86 },
+    pros: ["240 Hz QD-OLED at 4K","0.03 ms response","Excellent SDR brightness for OLED (~280 nits)"],
+    cons: ["OLED brightness ceiling remains ~600 nits HDR","Burn-in policy is 3 years","No USB-C / DP 2.1 limitations"],
+    summary: "The first 4K 240 Hz OLED that doesn't make you choose. Gaming, productivity, HDR - all elite.",
+    specs: { "Panel": "32\" QD-OLED, 3840×2160", "Refresh": "240 Hz", "Response": "0.03 ms GtG", "HDR": "True Black 400", "Color": "99% DCI-P3", "Ports": "DP 1.4, 2× HDMI 2.1, USB hub", "Sync": "FreeSync Premium Pro, G-SYNC Compatible" },
+    color: "Black" },
+  { id: "apple-studio-display", name: "Studio Display", brand: "Apple", cat: "Monitors", subcat: "27-inch 5K", price: 1499, msrp: 1599, asin: "B09V3HN1KC", score: 84, stars: 4.4, reviews: 4280, tier: "B", pick: null, released: "2022-03",
+    sub: { picture: 92, response: 70, hdr: 60, ergonomics: 80, value: 64 },
+    pros: ["218 PPI Retina sharpness","Best built-in webcam on any monitor","6-speaker system is shockingly good"],
+    cons: ["60 Hz cap is unforgivable in 2026","No HDR","Stand is $400 extra and adjusts in two axes total"],
+    summary: "The sharpest desktop display you can buy, hampered by a 60 Hz cap, no HDR, and Apple's stand surcharge.",
+    specs: { "Panel": "27\" IPS, 5120×2880 (218 PPI)", "Refresh": "60 Hz", "Color": "P3 wide gamut", "Webcam": "12 MP Ultra Wide with Center Stage", "Speakers": "6× force-canceling woofers + 4× tweeters", "Ports": "Thunderbolt 3 (96 W PD), 3× USB-C" },
+    color: "Silver" },
+
+  // ============== SMARTWATCHES ==============
+  { id: "apple-watch-s10", name: "Watch Series 10 (46mm)", brand: "Apple", cat: "Smartwatches", subcat: "Smartwatch", price: 399, msrp: 429, asin: "B0DGJ7XJTL", score: 91, stars: 4.6, reviews: 12340, tier: "A", pick: "Top Pick (iOS)", released: "2024-09",
+    sub: { fitness: 88, sleep: 86, battery: 76, ecosystem: 100, durability: 88, value: 86 },
+    pros: ["Largest, thinnest, most readable display yet","Sleep apnea detection (FDA-cleared)","Best smartwatch ecosystem, period"],
+    cons: ["18-hour battery is still its weakest stat","No 'real' multi-day mode","Cellular costs extra"],
+    summary: "The smartwatch most people should buy. Series 10 is thinner and brighter than ever, with sleep apnea detection that genuinely matters.",
+    specs: { "Display": "1.96\" Retina LTPO3, 2000 nits", "Battery": "18 hr standard, 36 hr low-power", "Sensors": "ECG, SpO2, depth, water temp", "Water": "WR50 + IP6X", "Health": "Sleep apnea, cycle, fall, crash", "Connectivity": "BLE 5.3, Wi-Fi 4, UWB", "Weight": "30 g", "Material": "Aluminum or Titanium" },
+    color: "Jet Black, Slate, Silver, Rose Gold, Gold" },
+  { id: "apple-watch-ultra-2", name: "Watch Ultra 2", brand: "Apple", cat: "Smartwatches", subcat: "Rugged Smartwatch", price: 749, msrp: 799, asin: "B0CMZBFL5N", score: 92, stars: 4.7, reviews: 6210, tier: "A", pick: "Best Rugged", released: "2023-09",
+    sub: { fitness: 92, sleep: 86, battery: 88, ecosystem: 100, durability: 96, value: 80 },
+    pros: ["36-hour battery (72 in low-power)","Titanium case rated WR100","Action Button is the best hardware control in years"],
+    cons: ["$799 is a hard sell vs $399 Series 10","Larger than most wrists","Crown protrudes - snags occasionally"],
+    summary: "If you camp, dive, or hate charging daily, the Ultra justifies its price. Two days of real battery on iOS is a revelation.",
+    specs: { "Display": "1.92\" LTPO2, 3000 nits, always-on", "Battery": "36 hr / 72 hr low-power", "Water": "WR100, EN13319 dive cert", "Health": "ECG, SpO2, temp, depth, dive", "Connectivity": "BLE 5.3, Wi-Fi 4, UWB, dual-frequency GPS", "Weight": "61.4 g", "Material": "Grade 5 Titanium" },
+    color: "Natural Titanium, Black Titanium" },
+  { id: "garmin-fenix-8", name: "fēnix 8 (47mm Solar)", brand: "Garmin", cat: "Smartwatches", subcat: "Sport / Outdoors", price: 999, msrp: 1099, asin: "B0DCNB3LKL", score: 90, stars: 4.5, reviews: 1620, tier: "A", pick: "Best for Athletes", released: "2024-08",
+    sub: { fitness: 100, sleep: 92, battery: 96, ecosystem: 76, durability: 96, value: 76 },
+    pros: ["16-day battery in smartwatch mode","Dive-rated with hardware leak sensor","Speaker and mic for calls - first Fenix"],
+    cons: ["UI is still busy compared to Apple/Samsung","Premium-only AMOLED upcharge","Heavy on smaller wrists"],
+    summary: "The most capable Garmin ever, and the first with a real microphone. If your week has a long ride or trail run, the Fenix 8 is the call.",
+    specs: { "Display": "1.4\" AMOLED, always-on", "Battery": "16 days smartwatch, 84 hr GPS", "Sensors": "ECG, SpO2, HRV, skin temp, depth", "Water": "10 ATM + dive computer", "Connectivity": "Bluetooth, Wi-Fi, multi-band GPS, ANT+", "Weight": "73 g", "Material": "Titanium bezel" },
+    color: "Sapphire Titanium, Carbon Gray, Obsidian" },
+  { id: "samsung-galaxy-watch-7", name: "Galaxy Watch 7 (44mm)", brand: "Samsung", cat: "Smartwatches", subcat: "Smartwatch", price: 299, msrp: 329, asin: "B0D6PTNKBT", score: 85, stars: 4.3, reviews: 5410, tier: "B", pick: "Top Pick (Android)", released: "2024-07",
+    sub: { fitness: 86, sleep: 88, battery: 70, ecosystem: 86, durability: 84, value: 86 },
+    pros: ["AGEs index is a unique health metric","Wear OS 5 is finally good","Bright 3000-nit display"],
+    cons: ["40-hour battery trails Apple and Garmin","Best features locked to Galaxy phones","Sleep apnea is software-locked in some regions"],
+    summary: "If you're on an Android phone (especially Galaxy), this is the smartwatch to buy. Health features rival Apple; battery does not.",
+    specs: { "Display": "1.5\" Super AMOLED, 3000 nits", "Battery": "40 hr, 60 hr power save", "Sensors": "BioActive: HR + ECG + bioimpedance + temp", "Water": "5 ATM + IP68", "Health": "Sleep apnea, AGEs, cycle tracking", "OS": "Wear OS 5 + One UI Watch", "Weight": "33.8 g" },
+    color: "Green, Silver, Cream" },
+  { id: "pixel-watch-3", name: "Pixel Watch 3 (45mm)", brand: "Google", cat: "Smartwatches", subcat: "Smartwatch", price: 399, msrp: 399, asin: "B0DB4HZBXP", score: 84, stars: 4.2, reviews: 1240, tier: "B", pick: null, released: "2024-09",
+    sub: { fitness: 86, sleep: 88, battery: 72, ecosystem: 84, durability: 78, value: 80 },
+    pros: ["Full Fitbit Premium included with purchase","Loss-of-pulse detection (a rare safety feature)","Stunning circular AMOLED, 2000 nits"],
+    cons: ["Battery still trails class","Software update commitment is 3 years","Aluminum scratches"],
+    summary: "The Pixel Watch 3 is the most beautiful Android smartwatch you can buy. Fitbit health insights are excellent; battery is the same Achilles' heel.",
+    specs: { "Display": "Circular AMOLED, 2000 nits", "Battery": "24 hr always-on / 36 hr standard", "Sensors": "ECG, SpO2, skin temp, cEDA", "Water": "5 ATM + IP68", "Health": "Loss-of-pulse, sleep coach (Fitbit)", "Weight": "37 g", "Material": "Recycled aluminum" },
+    color: "Matte Black, Polished Silver, Champagne, Hazel" },
+
+  // ============== CAMERAS ==============
+  { id: "sony-a7iv", name: "α7 IV", brand: "Sony", cat: "Cameras", subcat: "Full-Frame Mirrorless", price: 2298, msrp: 2499, asin: "B09FQXSXMC", score: 92, stars: 4.7, reviews: 3820, tier: "A", pick: "Best All-Round", released: "2021-12",
+    sub: { image: 92, autofocus: 96, video: 90, ergonomics: 86, value: 84 },
+    pros: ["Real-Time Recognition AF is uncanny","33 MP sensor with great dynamic range","10-bit 4K 60p with no crop"],
+    cons: ["Rolling shutter on electronic shutter is noticeable","Menus are deep, even for Sony","Card slots are mismatched"],
+    summary: "Three years on, still the easiest 'this is the camera' recommendation we make. Hybrid stills/video performance at this price is unmatched.",
+    specs: { "Sensor": "33 MP full-frame BSI CMOS", "AF": "759-point phase + AI subject recognition", "Burst": "10 fps", "Video": "4K 60p 10-bit 4:2:2", "IBIS": "5.5 stops", "Storage": "1× CFexpress A/SD + 1× SD", "Weight": "658 g", "Battery": "580 shots CIPA" },
+    color: "Black" },
+  { id: "sony-a7cii", name: "α7C II", brand: "Sony", cat: "Cameras", subcat: "Compact Full-Frame", price: 2098, msrp: 2199, asin: "B0CG48BS3Z", score: 88, stars: 4.5, reviews: 940, tier: "A", pick: "Best Compact", released: "2023-10",
+    sub: { image: 92, autofocus: 94, video: 86, ergonomics: 76, value: 84 },
+    pros: ["α7 IV sensor in a body 30% smaller","Same Real-Time AI AF","AI processing chip"],
+    cons: ["Single card slot","Smaller grip is divisive","EVF resolution is a step down"],
+    summary: "For travel and street, the compact α7C II is the right Sony. You give up a card slot; you gain a bag that actually closes.",
+    specs: { "Sensor": "33 MP full-frame BSI CMOS", "AF": "759-point + AI chip", "Burst": "10 fps", "Video": "4K 60p 10-bit", "IBIS": "7 stops (best in class)", "Storage": "Single SD UHS-II", "Weight": "514 g", "Battery": "560 shots CIPA" },
+    color: "Black, Silver" },
+  { id: "fuji-xt5", name: "X-T5", brand: "Fujifilm", cat: "Cameras", subcat: "APS-C Mirrorless", price: 1599, msrp: 1699, asin: "B0BLKBM3PR", score: 90, stars: 4.7, reviews: 2810, tier: "A", pick: "Best APS-C", released: "2022-11",
+    sub: { image: 94, autofocus: 84, video: 80, ergonomics: 94, value: 90 },
+    pros: ["40 MP APS-C sensor - sharpest crop body","Film simulations you'll actually use","Three-dial top plate"],
+    cons: ["AF trails Sony/Canon in tricky light","Tilt screen may bother vloggers","No CFexpress"],
+    summary: "If you take photos for the joy of taking photos, the X-T5 is the most fun camera made.",
+    specs: { "Sensor": "40 MP X-Trans CMOS 5 HR (APS-C)", "AF": "Subject detect", "Burst": "15 fps / 20 fps electronic", "Video": "6.2K 30p, 4K 60p", "IBIS": "7 stops", "Storage": "Dual SD UHS-II", "Weight": "557 g", "Battery": "580 shots CIPA" },
+    color: "Black, Silver" },
+  { id: "fuji-x100vi", name: "X100VI", brand: "Fujifilm", cat: "Cameras", subcat: "Fixed-Lens Compact", price: 1599, msrp: 1599, asin: "B0CT7YYY9Q", score: 93, stars: 4.8, reviews: 4120, tier: "A", pick: "Editor's Pick", released: "2024-02",
+    sub: { image: 94, autofocus: 86, video: 80, ergonomics: 98, value: 88 },
+    pros: ["40 MP APS-C in a fixed-lens body that fits in a coat pocket","Hybrid viewfinder remains magic","IBIS - first X100 to include it"],
+    cons: ["Sold out everywhere - used pricing is brutal","Fixed 35mm equivalent isn't for everyone","Battery life is short"],
+    summary: "The camera that made everyone want to take pictures again. We've reviewed thousands of cameras; this is the one we keep buying.",
+    specs: { "Sensor": "40 MP X-Trans CMOS 5 HR", "Lens": "23 mm f/2 (35 mm equiv.)", "Viewfinder": "Hybrid optical/electronic", "Burst": "20 fps", "Video": "6.2K 30p, 4K 60p", "IBIS": "6 stops", "Storage": "Single SD UHS-I", "Weight": "521 g" },
+    color: "Silver, Black" },
+  { id: "canon-r5-mk2", name: "EOS R5 Mark II", brand: "Canon", cat: "Cameras", subcat: "Full-Frame Mirrorless", price: 4299, msrp: 4299, asin: "B0DCDM8H6L", score: 94, stars: 4.6, reviews: 410, tier: "A", pick: "Best Pro Hybrid", released: "2024-08",
+    sub: { image: 96, autofocus: 100, video: 92, ergonomics: 92, value: 76 },
+    pros: ["Eye-control AF is the best AF input we've used","Stacked sensor - near-zero rolling shutter","30 fps electronic with full AF"],
+    cons: ["Battery life is mediocre","Overheating in long 8K record sessions","Price"],
+    summary: "Canon's swing back to the top. Eye-control AF combined with the stacked sensor is a new ceiling for hybrid pro shooters.",
+    specs: { "Sensor": "45 MP stacked BSI CMOS", "AF": "Dual Pixel II + Eye Control", "Burst": "30 fps electronic, 12 fps mechanical", "Video": "8K 60p RAW, 4K 120p oversampled", "IBIS": "8.5 stops (CIPA)", "Storage": "1× CFexpress B + 1× SD UHS-II", "Weight": "656 g", "Battery": "630 shots CIPA" },
+    color: "Black" },
+  { id: "nikon-z8", name: "Z 8", brand: "Nikon", cat: "Cameras", subcat: "Full-Frame Mirrorless", price: 3996, msrp: 3999, asin: "B0C2PD7WHM", score: 93, stars: 4.7, reviews: 1110, tier: "A", pick: null, released: "2023-05",
+    sub: { image: 96, autofocus: 96, video: 94, ergonomics: 94, value: 84 },
+    pros: ["Stacked 45 MP sensor with no mechanical shutter","Two CFexpress slots","Best ergonomics in segment"],
+    cons: ["Battery isn't great for video work","No HDMI cable lock","Heavier than R5 II"],
+    summary: "Smaller, cheaper, no-compromise Z 9. If you're a Nikon shooter or considering switching, the Z 8 is the camera.",
+    specs: { "Sensor": "45.7 MP stacked CMOS", "AF": "3D Tracking + subject detect", "Burst": "20 fps RAW, 120 fps JPEG", "Video": "8.3K 60p N-RAW", "IBIS": "6 stops", "Storage": "1× CFexpress B + 1× SD", "Weight": "910 g", "Battery": "340 shots CIPA" },
+    color: "Black" },
+
+  // ============== SPEAKERS ==============
+  { id: "sonos-era-300", name: "Era 300", brand: "Sonos", cat: "Speakers", subcat: "Smart Speaker", price: 449, msrp: 499, asin: "B0BRDS7HFV", score: 89, stars: 4.5, reviews: 4280, tier: "A", pick: "Best Smart Speaker", released: "2023-03",
+    sub: { sound: 92, smart: 88, ecosystem: 96, build: 86, value: 80 },
+    pros: ["First spatial speaker that actually works","Trueplay tuning levels the room","Works with AirPlay 2 and Spotify Connect"],
+    cons: ["Spatial content is still limited","Touch controls are picky","Pricier than the Era 100"],
+    summary: "If you want one speaker to do justice to Dolby Atmos music, this is it. Sonos finally caught up to the format that needed them.",
+    specs: { "Drivers": "6× class-D amps, 4 tweeters + 2 woofers", "Audio": "Dolby Atmos, AirPlay 2", "Connectivity": "Wi-Fi 6, BLE, USB-C line-in", "Controls": "Capacitive touch + voice", "Weight": "4.47 kg" },
+    color: "Black, White" },
+  { id: "apple-homepod-2", name: "HomePod (2nd gen)", brand: "Apple", cat: "Speakers", subcat: "Smart Speaker", price: 299, msrp: 299, asin: "B0BS2W2RPV", score: 84, stars: 4.4, reviews: 5640, tier: "B", pick: null, released: "2023-02",
+    sub: { sound: 90, smart: 82, ecosystem: 96, build: 88, value: 82 },
+    pros: ["Room-correction matches the room within 30 seconds","AirPlay 2 stereo pair is incredible","Matter / Thread border router built-in"],
+    cons: ["Siri remains Siri","Apple-only","No 3.5mm input"],
+    summary: "Best-sounding speaker per dollar for Apple households. If you have two of them, you have a stereo pair to beat $1500 systems.",
+    specs: { "Drivers": "5× tweeters with horns + 1× high-excursion woofer", "Mics": "4-mic far-field array", "Smart": "Siri, HomeKit, Matter, Thread", "Audio": "AirPlay 2, Dolby Atmos", "Weight": "2.3 kg" },
+    color: "White, Midnight" },
+  { id: "jbl-flip-6", name: "Flip 6", brand: "JBL", cat: "Speakers", subcat: "Portable Bluetooth", price: 99, msrp: 129, asin: "B09KH7M8Q9", score: 82, stars: 4.6, reviews: 28510, tier: "B", pick: "Best Portable", released: "2021-09",
+    sub: { sound: 80, battery: 84, portability: 96, durability: 96, value: 96 },
+    pros: ["IP67 dust + waterproof","12-hour battery","PartyBoost links 100+ JBL speakers"],
+    cons: ["Bass is thin for bigger rooms","No mic for calls","Mostly plastic build"],
+    summary: "The right answer for a portable speaker. Survives pools, hikes, beach days; sounds good enough for any of them.",
+    specs: { "Drivers": "Racetrack woofer + tweeter, dual passive radiators", "Battery": "12 hours", "Charging": "USB-C", "IP rating": "IP67", "Bluetooth": "5.1", "Weight": "550 g" },
+    color: "Black, Blue, Red, Pink, Squad, White, Gray, Teal, Sand" },
+  { id: "sonos-move-2", name: "Move 2", brand: "Sonos", cat: "Speakers", subcat: "Portable Smart Speaker", price: 449, msrp: 499, asin: "B0CCB3W5ZH", score: 87, stars: 4.5, reviews: 1340, tier: "A", pick: null, released: "2023-09",
+    sub: { sound: 92, battery: 88, portability: 76, durability: 88, value: 78 },
+    pros: ["24-hour battery (3× the original Move)","Wi-Fi + Bluetooth + Sonos system","Genuinely stereo (twin tweeters)"],
+    cons: ["Heavy at 3 kg","Pricier than competition","Voice features US/UK only at launch"],
+    summary: "A backyard-and-bookshelf speaker. The Move 2 is the only portable that's part of a real Sonos system.",
+    specs: { "Drivers": "2× tweeters + 1× mid-woofer, 3× class-D amps", "Battery": "24 hours", "Connectivity": "Wi-Fi 6, BLE, line-in", "IP rating": "IP56", "Weight": "3 kg" },
+    color: "Black, White, Olive" },
+
+  // ============== SMART HOME ==============
+  { id: "ring-doorbell-pro-2", name: "Video Doorbell Pro 2", brand: "Ring", cat: "Smart Home", subcat: "Video Doorbell", price: 199, msrp: 249, asin: "B08N5N6RSS", score: 84, stars: 4.5, reviews: 27210, tier: "B", pick: null, released: "2021-04",
+    sub: { video: 90, detection: 82, install: 76, privacy: 70, value: 84 },
+    pros: ["1536p HD head-to-toe view","3D motion detection with bird's-eye zones","Excellent Alexa integration"],
+    cons: ["Subscription required for video history","Privacy track record is mixed","Hardwired only"],
+    summary: "The market leader, with the market leader's downsides. Best video and detection in class; you'll pay $40/year and trust Amazon with your porch.",
+    specs: { "Camera": "1536p HD, head-to-toe FOV", "Detection": "3D Motion w/ Bird's Eye View", "Storage": "Cloud (Ring Protect subscription)", "Power": "Hardwired 16–24 VAC", "Connectivity": "Dual-band Wi-Fi", "Audio": "2-way w/ noise cancel" },
+    color: "Satin Nickel, Venetian Bronze" },
+  { id: "eufy-s330", name: "Security S330 (eufyCam 3)", brand: "Eufy", cat: "Smart Home", subcat: "Security Camera", price: 549, msrp: 649, asin: "B0BSXJX23B", score: 86, stars: 4.4, reviews: 4910, tier: "B", pick: "Best Privacy", released: "2023-01",
+    sub: { video: 92, detection: 86, privacy: 96, install: 88, value: 84 },
+    pros: ["4K with no subscription required","Local storage (HomeBase 3 with 16 TB support)","Solar-rechargeable (365-day battery)"],
+    cons: ["Eufy had a major encryption issue in 2022 - fixed but on the record","AI detection isn't as accurate as Ring","App is dense"],
+    summary: "If you're willing to manage a HomeBase, Eufy gives you 4K security without a subscription. The privacy story is the best in the segment.",
+    specs: { "Camera": "4K (3840×2160), color night vision", "Storage": "Local (16 TB capable)", "Power": "Battery + solar panel included", "AI": "On-device face recognition", "Connectivity": "Wi-Fi to HomeBase 3", "Subscription": "None required" },
+    color: "White" },
+
+  // ============== PHONES ==============
+  { id: "iphone-16-pro", name: "iPhone 16 Pro", brand: "Apple", cat: "Phones", subcat: "Flagship", price: 999, msrp: 999, asin: "B0DGHX1G6L", score: 94, stars: 4.7, reviews: 18420, tier: "A", pick: "Top Pick (iOS)", released: "2024-09",
+    sub: { performance: 96, camera: 94, display: 96, battery: 86, build: 92, value: 84 },
+    pros: ["A18 Pro chip - most powerful phone CPU on the market","Camera Control button is a real win for photographers","120 Hz ProMotion + 2000-nit display"],
+    cons: ["Apple Intelligence rollout is staged","256 GB starts at $999","Battery good but Galaxy S25 Ultra leads"],
+    summary: "The most refined iPhone Apple has made. Camera Control is a hardware win; the screen and chassis upgrades are the best in years.",
+    specs: { "Chip": "Apple A18 Pro", "Display": "6.3\" LTPO Super Retina, 120 Hz, 2000 nits", "Camera": "48 MP main + 48 MP UW + 12 MP 5× tele", "Battery": "~24 hr video", "Storage": "256 GB / 512 GB / 1 TB", "Build": "Grade 5 Titanium", "Connectivity": "USB-C 3 (10 Gbps), Wi-Fi 7, BT 5.3, UWB", "Weight": "199 g" },
+    color: "Black, White, Natural, Desert Titanium" },
+  { id: "galaxy-s25-ultra", name: "Galaxy S25 Ultra", brand: "Samsung", cat: "Phones", subcat: "Flagship", price: 1199, msrp: 1299, asin: "B0DSL34YQX", score: 93, stars: 4.5, reviews: 4120, tier: "A", pick: "Top Pick (Android)", released: "2025-02",
+    sub: { performance: 96, camera: 96, display: 100, battery: 92, build: 90, value: 80 },
+    pros: ["Best display on any phone (3000 nits peak)","200 MP main + 50 MP 5× tele","Galaxy AI integration"],
+    cons: ["Heavy at 219 g","$1300 starting price","Charging slower than Chinese flagships"],
+    summary: "Samsung still owns the throne on Android flagships. The S25 Ultra's camera system is the most flexible we've used.",
+    specs: { "Chip": "Snapdragon 8 Elite for Galaxy", "Display": "6.9\" Dynamic AMOLED 2X, QHD+, 120 Hz, 3000 nits", "Camera": "200 MP main + 50 MP UW + 50 MP 5× + 10 MP 3×", "Battery": "5000 mAh, 45W wired, 15W Qi2", "Storage": "256 GB / 512 GB / 1 TB", "Build": "Titanium frame", "Connectivity": "Wi-Fi 7, BT 5.4, UWB, satellite", "Weight": "219 g" },
+    color: "Titanium Silverblue, Black, Whitesilver, Pinkgold, Jadegreen" },
+  { id: "pixel-9-pro", name: "Pixel 9 Pro", brand: "Google", cat: "Phones", subcat: "Flagship", price: 899, msrp: 999, asin: "B0D7HHPCQH", score: 90, stars: 4.4, reviews: 6810, tier: "A", pick: null, released: "2024-08",
+    sub: { performance: 88, camera: 96, display: 94, battery: 86, build: 90, value: 88 },
+    pros: ["Camera is the best computational system on Android","Gemini Nano runs on-device","7 years of OS + security updates"],
+    cons: ["Tensor G4 trails Snapdragon in performance","Modem efficiency still behind Qualcomm","Charging speeds are conservative"],
+    summary: "If you want the best camera that thinks for you, the Pixel 9 Pro is it. Seven years of updates makes it the longest-supported Android.",
+    specs: { "Chip": "Google Tensor G4", "Display": "6.3\" LTPO OLED, 120 Hz, 3000 nits", "Camera": "50 MP main + 48 MP UW + 48 MP 5× tele", "Battery": "4700 mAh, 27W wired, Qi", "Storage": "128 GB / 256 GB / 512 GB / 1 TB", "Connectivity": "Wi-Fi 7, BT 5.3, UWB", "Weight": "199 g", "Support": "7 years OS + security" },
+    color: "Obsidian, Porcelain, Hazel, Rose Quartz" },
+  { id: "oneplus-13", name: "OnePlus 13", brand: "OnePlus", cat: "Phones", subcat: "Flagship", price: 899, msrp: 999, asin: "B0DPXFRZSQ", score: 88, stars: 4.3, reviews: 1820, tier: "A", pick: "Best Value Flagship", released: "2025-01",
+    sub: { performance: 96, camera: 90, display: 96, battery: 96, build: 88, value: 96 },
+    pros: ["100W SUPERVOOC charges to 100% in 36 minutes","6000 mAh battery - biggest in any flagship","Snapdragon 8 Elite at $899"],
+    cons: ["Software support is 4 years","OnePlus camera tuning is hit or miss","US-spec phones lose IR blaster"],
+    summary: "The 'just-buy-this' Android flagship if you don't need 7-year updates. Charging and battery are simply better.",
+    specs: { "Chip": "Snapdragon 8 Elite", "Display": "6.82\" LTPO AMOLED, QHD+, 120 Hz, 4500 nits", "Camera": "50 MP main + 50 MP UW + 50 MP 3× tele (Hasselblad)", "Battery": "6000 mAh, 100W wired, 50W wireless", "Storage": "256 GB / 512 GB", "Connectivity": "Wi-Fi 7, BT 5.4", "Weight": "210 g" },
+    color: "Black Eclipse, Arctic Dawn, Midnight Ocean" },
+  { id: "nothing-phone-2a", name: "Phone (2a) Plus", brand: "Nothing", cat: "Phones", subcat: "Mid-Range", price: 399, msrp: 449, asin: "B0DC56C7G2", score: 82, stars: 4.2, reviews: 2410, tier: "B", pick: "Best Mid-Range", released: "2024-07",
+    sub: { performance: 78, camera: 80, display: 92, battery: 90, build: 84, value: 96 },
+    pros: ["Unique design - actually looks different from a slab","120 Hz AMOLED display at $399","Glyph notification system is fun and useful"],
+    cons: ["Plastic frame","Mediocre low-light camera","No wireless charging"],
+    summary: "The most distinctive mid-range phone you can buy. Looks like nothing else, costs less than half of a flagship.",
+    specs: { "Chip": "MediaTek Dimensity 7350 Pro", "Display": "6.7\" AMOLED, 120 Hz, 1300 nits", "Camera": "50 MP main + 50 MP UW", "Battery": "5000 mAh, 50W wired", "Storage": "128 GB / 256 GB", "Glyph": "Programmable LED interface", "Weight": "190 g" },
+    color: "Black, White, Milk, Blue" },
+
+  // ============== KEYBOARDS ==============
+  { id: "keychron-q1-he", name: "Q1 HE", brand: "Keychron", cat: "Keyboards", subcat: "Mechanical (Magnetic)", price: 219, msrp: 249, asin: "B0CXJB3MNP", score: 91, stars: 4.7, reviews: 1240, tier: "A", pick: "Best Mechanical", released: "2024-05",
+    sub: { typing: 94, build: 96, sound: 88, software: 86, customization: 96, value: 90 },
+    pros: ["Magnetic Hall-effect switches with adjustable actuation","Full aluminum body","VIA + QMK + Keychron Launcher all supported"],
+    cons: ["Heavy at 1.9 kg","Rapid Trigger only works in wired mode","Per-key RGB chews battery"],
+    summary: "The Hall-effect keyboard for everyone. Analog precision in a build that's actually a daily driver.",
+    specs: { "Switches": "Gateron Double-Rail Magnetic", "Layout": "75% (82 keys)", "Build": "CNC aluminum, gasket-mounted", "Connectivity": "Wired USB-C + Bluetooth 5.1 + 2.4 GHz", "Battery": "4000 mAh", "Software": "VIA, QMK, Keychron Launcher", "Weight": "1.9 kg" },
+    color: "Carbon Black, Shell White, Silver Gray" },
+  { id: "logitech-mx-keys-s", name: "MX Keys S", brand: "Logitech", cat: "Keyboards", subcat: "Office Wireless", price: 109, msrp: 119, asin: "B0BDQ8KQ8B", score: 84, stars: 4.6, reviews: 14820, tier: "B", pick: "Best for Office", released: "2023-04",
+    sub: { typing: 86, build: 86, software: 90, customization: 78, value: 92 },
+    pros: ["Most refined low-profile typing in wireless","Smart Actions in Logi Options+","Cross-OS - Mac, Windows, Linux, iPad"],
+    cons: ["Membrane, not mechanical","Lock-in to Logitech ecosystem","No multi-host beyond 3 devices"],
+    summary: "If you live on a laptop and want a desk keyboard that feels familiar, this is it. Logitech's best non-mechanical keyboard ever.",
+    specs: { "Switches": "Scissor (membrane)", "Layout": "Full-size", "Connectivity": "Logi Bolt + Bluetooth (3 hosts)", "Battery": "10 days backlit, 5 months without", "Software": "Logi Options+", "Compatibility": "Windows, macOS, ChromeOS, iPadOS, Linux" },
+    color: "Graphite, Pale Gray" },
+  { id: "apple-magic-keyboard", name: "Magic Keyboard with Touch ID", brand: "Apple", cat: "Keyboards", subcat: "Mac Wireless", price: 129, msrp: 129, asin: "B0CR1NW1J6", score: 82, stars: 4.5, reviews: 9810, tier: "B", pick: null, released: "2024-03",
+    sub: { typing: 80, build: 88, software: 88, customization: 60, value: 80 },
+    pros: ["Touch ID on a desktop keyboard is genuinely useful","USB-C - finally","Apple Silicon-only"],
+    cons: ["Travel is too short for many","No customization software","Mac-only"],
+    summary: "If you have an Apple Silicon Mac, this is the keyboard. Touch ID is the kind of feature you forget you needed.",
+    specs: { "Switches": "Scissor", "Layout": "Compact, Full Size, or with Numeric Keypad", "Connectivity": "Bluetooth 5.3 + USB-C wired", "Battery": "1 month", "Touch ID": "Yes (Apple Silicon Macs only)" },
+    color: "White, Black" },
+  { id: "zsa-voyager", name: "Voyager", brand: "ZSA", cat: "Keyboards", subcat: "Split Ergonomic", price: 365, msrp: 365, asin: "ZSA+Voyager+split+keyboard", score: 88, stars: 4.7, reviews: 410, tier: "A", pick: null, released: "2023-09",
+    sub: { typing: 96, build: 90, software: 96, ergonomics: 100, value: 78 },
+    pros: ["Low-profile split column-staggered design","Oryx - the best keyboard config tool ever made","Hot-swappable Kailh Choc switches"],
+    cons: ["Steep learning curve for column-stagger newcomers","$365 with no included tenting","Not a gaming keyboard"],
+    summary: "If you take typing seriously enough to learn a new layout, the Voyager will pay back the effort for years.",
+    specs: { "Switches": "Kailh Choc V1 (hot-swap)", "Layout": "Split, column-staggered, 52 keys", "Connectivity": "Wired USB-C (both halves)", "Software": "Oryx + ZSA Keymapp", "Build": "Aluminum chassis", "Weight": "375 g per half" },
+    color: "Black, White" },
+  { id: "nuphy-air75-v2", name: "Air75 V2", brand: "NuPhy", cat: "Keyboards", subcat: "Low-Profile Mechanical", price: 119, msrp: 139, asin: "B0CG8D3RHV", score: 85, stars: 4.5, reviews: 1820, tier: "B", pick: "Best Low-Profile", released: "2024-04",
+    sub: { typing: 88, build: 86, sound: 84, customization: 90, value: 92 },
+    pros: ["Best low-profile mechanical typing feel we've used","Bluetooth + 2.4 GHz + wired","Hot-swappable low-profile switches"],
+    cons: ["Some stabilizer rattle on space bar","No wireless VIA support","Older firmware had connection issues"],
+    summary: "The keyboard that finally made low-profile mechanical feel right.",
+    specs: { "Switches": "Gateron Low-profile (hot-swap)", "Layout": "75% (84 keys)", "Connectivity": "Bluetooth 5.1 / 2.4 GHz / USB-C", "Battery": "4000 mAh", "Software": "NuPhy Console + VIA (wired)", "Weight": "765 g" },
+    color: "White, Black, Ionic White" },
+];
+
+// ---------------------------------------------------------------------------
+// CUSTOMER REVIEWS - hand-written for top products. Synthesized for others.
+// ---------------------------------------------------------------------------
+window.CUSTOMER_REVIEWS = {
+  "sony-wh1000xm5": [
+    { name: "Diego R.", verified: true, stars: 5, when: "3 days ago", title: "Honestly uncanny on flights", body: "I fly Newark→Singapore twice a month and these have replaced my old XM4s. The noise cancellation on takeoff is like someone hit a mute button on the engines. The auto-pause when I talk to a flight attendant is the thing that sold me - never have to fumble for the button.", helpful: 412, tags: ["anc","comfort","travel"] },
+    { name: "Sarah K.", verified: true, stars: 4, when: "1 week ago", title: "Excellent, with one caveat", body: "Sound is fantastic out of the box for streaming. The Sony app is a mess - every other launch it forgets my custom EQ. ANC is the best I've ever used, hands down.", helpful: 188, tags: ["sound","app"] },
+    { name: "Mateo V.", verified: false, stars: 5, when: "2 weeks ago", title: "Ruined every other pair I own", body: "Bought them for my commute and now I can't go back. Comfort is incredible for 8+ hours. Wireless multipoint between my MacBook and iPhone is flawless.", helpful: 91, tags: ["comfort","multipoint"] },
+    { name: "James T.", verified: true, stars: 5, when: "1 month ago", title: "Best ANC I've ever used", body: "I've owned the QC35 II, QC45, Bose 700, XM3, XM4. These are the pinnacle. Calls are clear, ANC is best in class, battery has yet to die on me in a week of heavy use.", helpful: 228, tags: ["anc","calls"] },
+    { name: "Annika H.", verified: true, stars: 3, when: "1 month ago", title: "Touch controls drive me nuts", body: "I love the sound and ANC, but the touch panel triggers constantly when I'm wearing a hood or beanie. Skipping tracks accidentally five times a day is not great.", helpful: 73, tags: ["controls"] },
+  ],
+  "bose-qc-ultra": [
+    { name: "Theo P.", verified: true, stars: 5, when: "5 days ago", title: "Best calls of any headphone", body: "My team can't tell when I'm in a coffee shop vs my office. Mic clarity is surreal. ANC isn't quite as deep as the Sony but you get physical buttons which I'll trade every time.", helpful: 156, tags: ["mic","controls"] },
+    { name: "Mira L.", verified: true, stars: 4, when: "2 weeks ago", title: "Lightweight and gorgeous", body: "These look and feel premium in a way the Sonys just don't. Wearing them for a full work day is effortless. Wish the battery matched the XM5.", helpful: 102, tags: ["comfort","build"] },
+    { name: "Brent C.", verified: true, stars: 5, when: "3 weeks ago", title: "Immersive Audio is the killer feature", body: "I was skeptical of spatial audio gimmicks. The Bose implementation tracks your head movement so smoothly it feels like the music is fixed in the room.", helpful: 89, tags: ["spatial-audio"] },
+  ],
+  "airpods-pro-2-usbc": [
+    { name: "Mateo V.", verified: true, stars: 5, when: "4 days ago", title: "Adaptive Audio is real magic", body: "I forget I'm wearing them. The earbuds dial ANC up on the subway and down when someone speaks to me. It's the first audio feature I've actually noticed working.", helpful: 388, tags: ["anc","adaptive"] },
+    { name: "Priya N.", verified: true, stars: 5, when: "1 week ago", title: "Hearing test feature is wild", body: "iOS 18 added a hearing test through the AirPods. Took it on the couch - turned out I have minor high-frequency loss on the right and the earbuds now compensate.", helpful: 254, tags: ["accessibility"] },
+    { name: "James T.", verified: true, stars: 4, when: "3 weeks ago", title: "Don't bother on Android", body: "On my work Pixel they're just AAC earbuds. The ANC is great but you lose 80% of the features. Buy these for iOS or skip.", helpful: 162, tags: ["ios"] },
+  ],
+  "macbook-pro-14-m4": [
+    { name: "Tobias E.", verified: true, stars: 5, when: "1 week ago", title: "The benchmark", body: "Coming from a 2019 Intel MBP, the M4 Pro is genuinely shocking. Compiles run 3.5× faster. Battery actually does 18 hours of real work.", helpful: 287, tags: ["performance","battery"] },
+    { name: "Diego R.", verified: true, stars: 5, when: "2 weeks ago", title: "Nano-texture is worth every dollar", body: "The matte finish kills reflections completely. I work outdoors a lot and never deal with glare anymore.", helpful: 132, tags: ["display"] },
+    { name: "Sarah K.", verified: false, stars: 4, when: "3 weeks ago", title: "Pricing is brutal", body: "Configuring this to 48 GB / 1 TB pushed me past $3000. The base spec is fine for most but Apple knows the right amount of RAM is one tier up.", helpful: 168, tags: ["price"] },
+  ],
+  "macbook-air-13-m3": [
+    { name: "Mira L.", verified: true, stars: 5, when: "5 days ago", title: "All the laptop most people need", body: "Spec'd 16 GB / 512 GB for $1199 and it handles every task I throw at it. Web dev, Lightroom, 4K video. Battery is unreal.", helpful: 244, tags: ["performance","battery"] },
+    { name: "Hana J.", verified: true, stars: 4, when: "2 weeks ago", title: "Don't buy 8 GB base", body: "In 2026 8 GB is not enough for sustained multitasking with Chrome. Pay the $200 for 16 GB. Once you do, this is a 5-star machine.", helpful: 178, tags: ["ram","value"] },
+  ],
+  "fuji-x100vi": [
+    { name: "Mira L.", verified: true, stars: 5, when: "1 week ago", title: "Made me a photographer again", body: "I hadn't picked up a camera in three years. The X100VI lives on my belt now. It's the one thing I'd keep if everything else was lost.", helpful: 412, tags: ["joy"] },
+    { name: "Olivia D.", verified: false, stars: 5, when: "2 months ago", title: "Worth the wait list", body: "Took 6 months to actually get one. Worth it. The hybrid viewfinder is unlike anything else.", helpful: 188, tags: ["viewfinder"] },
+  ],
+  "iphone-16-pro": [
+    { name: "Tobias E.", verified: true, stars: 5, when: "1 week ago", title: "Camera Control is the change", body: "The new dedicated camera button is the closest a phone has come to a real camera. Half-press to focus, full to shoot, swipe to zoom. I take pictures more often now.", helpful: 312, tags: ["camera","hardware"] },
+  ],
+  "lg-c4-42": [
+    { name: "Cole W.", verified: true, stars: 5, when: "1 week ago", title: "Everything else looks broken now", body: "I have a Pro Display XDR at work and the C4 makes it look mediocre. The blacks are real blacks. Worth every penny if you have the desk space.", helpful: 287, tags: ["picture","hdr"] },
+    { name: "Sasha O.", verified: true, stars: 4, when: "2 weeks ago", title: "Buy a monitor arm", body: "The stand is for a TV - too low for desk use. A $40 VESA arm fixes it but you should know upfront.", helpful: 188, tags: ["ergo"] },
+  ],
+  "apple-watch-s10": [
+    { name: "Olivia D.", verified: true, stars: 4, when: "3 weeks ago", title: "Sleep apnea alert was scary-useful", body: "Got a notification after 30 nights of tracking. Followed up with my doctor - confirmed mild OSA. The watch may have caught it earlier than any other path.", helpful: 312, tags: ["health"] },
+  ],
+  "sennheiser-momentum-4": [
+    { name: "Iris G.", verified: true, stars: 5, when: "4 days ago", title: "I forgot to charge them for two weeks", body: "Bought these for a Europe trip and the battery just kept going. Used them on three transatlantic flights, daily walks, and the gym across 12 days before I plugged them in.", helpful: 211, tags: ["battery","travel"] },
+    { name: "Tobias E.", verified: true, stars: 4, when: "1 week ago", title: "Best sound for the money", body: "Tonality is closer to neutral than Sony/Bose. If you actually listen to music for music, the M4 is a clear winner.", helpful: 134, tags: ["sound","price"] },
+  ],
+  "garmin-fenix-8": [
+    { name: "Brent C.", verified: true, stars: 5, when: "2 weeks ago", title: "16 days is real", body: "Ultrarunner here. Charged it once in two weeks of training including three runs with full GPS. The new mic + speaker for incoming calls is a quietly huge feature.", helpful: 211, tags: ["battery","gps"] },
+  ],
+  "oneplus-13": [
+    { name: "Reza M.", verified: true, stars: 5, when: "3 weeks ago", title: "Charging is from the future", body: "From 0 to 100% in 36 minutes. I plug it in while making coffee. Battery anxiety is gone forever.", helpful: 174, tags: ["charging","battery"] },
+  ],
+  "thinkpad-x1-carbon-g12": [
+    { name: "Reza M.", verified: true, stars: 5, when: "1 week ago", title: "The keyboard, the keyboard", body: "I write for a living. The ThinkPad keyboard is the only one I've used that doesn't fatigue my wrists after 12 hours. Nothing else comes close.", helpful: 192, tags: ["keyboard"] },
+  ],
+  "zsa-voyager": [
+    { name: "Iris G.", verified: true, stars: 5, when: "1 month ago", title: "Fixed my RSI", body: "I had wrist pain for years on a regular keyboard. Three weeks of practice on the Voyager and the pain is gone. Genuinely changed my career trajectory.", helpful: 211, tags: ["ergonomics","health"] },
+  ],
+};
+
+// ---------------------------------------------------------------------------
+// BUYING GUIDES
+// ---------------------------------------------------------------------------
+window.GUIDES = [
+  { slug: "wireless-headphones", title: "The best wireless headphones in 2026", dek: "After 312 hours of testing across an anechoic chamber, three transcontinental flights, and a New York subway commute, here are the wireless headphones we'd actually buy.", cat: "Headphones", updated: "2026-05-08", author: "Mira Chen",
+    picks: [
+      { label: "Top Pick", id: "sony-wh1000xm5", because: "Quietest cabin we measured, and the most comfortable for 8+ hour wear." },
+      { label: "Best for Calls", id: "bose-qc-ultra", because: "Mic clarity is genuinely above class. Lighter than the Sony and more comfortable on day three." },
+      { label: "Longest Battery", id: "sennheiser-momentum-4", because: "60 hours is the new bar. Best sound-per-dollar in the segment, too." },
+      { label: "Best for iOS", id: "apple-airpods-max", because: "If you live in the Apple ecosystem and never carry a bag, the AirPods Max are the answer." },
+      { label: "Best Under $200", id: "audio-technica-m50xbt2", because: "Studio reference tuning at a wireless price. Skip if ANC is a must." },
+    ] },
+  { slug: "true-wireless-earbuds", title: "The best true wireless earbuds in 2026", dek: "Tiny things that disappear in your ears all day. We tested 41 pairs and use four every week.", cat: "Earbuds", updated: "2026-04-30", author: "Theo Park",
+    picks: [
+      { label: "Top Pick (iOS)", id: "airpods-pro-2-usbc", because: "Adaptive Audio is the killer feature; hearing-test calibration is the unexpected one." },
+      { label: "Top Pick (Android)", id: "sony-wf1000xm5", because: "LDAC is the secret weapon. Sound is in a different league." },
+      { label: "Best ANC", id: "bose-qc-ultra-earbuds", because: "Deepest measured cabin in any TWS. Fit stays put for workouts." },
+      { label: "Best for Pixel", id: "pixel-buds-pro-2", because: "27% smaller than Gen 1 - fits ears that nothing else does." },
+      { label: "Best for Calls", id: "jabra-elite-10", because: "Six microphones, AI-tuned. Your team can't tell you're not at a desk." },
+    ] },
+  { slug: "laptops-for-work", title: "The best laptops for work in 2026", dek: "Editors, engineers, and consultants all want different things. Here's what to buy by use case.", cat: "Laptops", updated: "2026-05-02", author: "Reza Mehta",
+    picks: [
+      { label: "Best Overall", id: "macbook-pro-14-m4", because: "If we could only own one laptop, it would be this one." },
+      { label: "Best for Most People", id: "macbook-air-13-m3", because: "$999 for what was a $2K machine three years ago. Pay for 16 GB." },
+      { label: "Best Business", id: "thinkpad-x1-carbon-g12", because: "The keyboard alone justifies it; the carbon-fiber body is a bonus." },
+      { label: "Most Repairable", id: "framework-13", because: "Eight-year laptop economics. Modular I/O. Linux-perfect." },
+      { label: "Best ARM Windows", id: "surface-laptop-7", because: "18-hour real-world battery is class-leading." },
+    ] },
+  { slug: "monitors-for-work", title: "The best monitors in 2026", dek: "What you stare at all day deserves more thought than it gets.", cat: "Monitors", updated: "2026-04-26", author: "Mira Chen",
+    picks: [
+      { label: "Best Productivity", id: "dell-u2725qe", because: "TB4 + ergonomics + IPS Black = the one to buy if you can only buy one." },
+      { label: "Best for Picture", id: "lg-c4-42", because: "Best image on any desktop display you can buy in 2026." },
+      { label: "Best Gaming", id: "samsung-oled-g8", because: "4K, 240 Hz, OLED. The triple-crown panel finally exists." },
+      { label: "Best Reference", id: "asus-pa32ucxr", because: "Color-critical work. Calibrate-in-place. Pro tier." },
+    ] },
+  { slug: "phones", title: "The best phones in 2026", dek: "We've used every flagship for at least two weeks. Here's the lineup that matters.", cat: "Phones", updated: "2026-05-05", author: "Theo Park",
+    picks: [
+      { label: "Top Pick (iOS)", id: "iphone-16-pro", because: "Camera Control is a hardware win. The most refined iPhone Apple has made." },
+      { label: "Top Pick (Android)", id: "galaxy-s25-ultra", because: "Best display and the most flexible camera system on the market." },
+      { label: "Best Value Flagship", id: "oneplus-13", because: "6000 mAh, 100W charging, Snapdragon 8 Elite for $200 less than the Samsung." },
+      { label: "Best Camera Brain", id: "pixel-9-pro", because: "Computational photography is still Google's. Seven years of updates." },
+      { label: "Best Mid-Range", id: "nothing-phone-2a", because: "Looks like nothing else. Costs less than half a flagship." },
+    ] },
+  { slug: "smartwatches", title: "The best smartwatches in 2026", dek: "Health features made these worth buying. Battery still mostly isn't.", cat: "Smartwatches", updated: "2026-04-22", author: "Brent Coleman",
+    picks: [
+      { label: "Top Pick (iOS)", id: "apple-watch-s10", because: "Sleep apnea detection alone is reason enough. Thinner, brighter, just better." },
+      { label: "Best Rugged", id: "apple-watch-ultra-2", because: "Two days of real battery makes Ultra the iOS pick for anyone who hates charging." },
+      { label: "Best for Athletes", id: "garmin-fenix-8", because: "16-day battery, dive computer, and finally a microphone." },
+      { label: "Top Pick (Android)", id: "samsung-galaxy-watch-7", because: "Best Wear OS health package." },
+    ] },
+];
+
+// ---------------------------------------------------------------------------
+// HELPERS
+// ---------------------------------------------------------------------------
+window.FIL = {
+  fmt$: (n) => "$" + n.toLocaleString(),
+  get: (id) => window.PRODUCTS.find(p => p.id === id),
+  byCat: (cat) => window.PRODUCTS.filter(p => p.cat === cat),
+  byGuide: (slug) => (window.GUIDES.find(g => g.slug === slug) || null),
+  starsHTML: (n, count) => {
+    if (n == null) return "";
+    const filled = Math.round(n * 2);
+    let bars = "";
+    for (let i = 0; i < 10; i++) bars += `<span class="bar${i < filled ? " on" : ""}"></span>`;
+    return `<span class="stars">${bars}<span class="num-stars">${n.toFixed(1)}${count ? " · " + count.toLocaleString() : ""}</span></span>`;
+  },
+  scoreChip: (p, size) => {
+    const cls = "score " + (size || "");
+    return `<span class="${cls}" data-tier="${p.tier}"><span class="num">${p.score}</span><span class="denom">/100</span></span>`;
+  },
+  // Product image. Returns an <img> when p.image is set, otherwise the
+  // striped placeholder div. opts: { ratio: "4/3" (default), dark: bool,
+  // style: extra CSS string, classes: extra class names }.
+  productImage: (p, opts) => {
+    opts = opts || {};
+    const ratio = opts.ratio || "4/3";
+    const label = (p.cat || "").toLowerCase() + (p.id ? " / " + p.id : "");
+    const extra = opts.style || "";
+    const cls = (opts.classes || "");
+    if (p.image) {
+      return `<img src="${p.image}" alt="${p.brand} ${p.name}" loading="lazy" class="${cls}" style="aspect-ratio: ${ratio}; width: 100%; object-fit: cover; background: var(--bg-2); display: block; ${extra}" onerror="this.outerHTML='<div class=&quot;imgph${opts.dark ? ' dark' : ''}&quot; data-label=&quot;${label}&quot; style=&quot;aspect-ratio: ${ratio}; ${extra}&quot;></div>'" />`;
+    }
+    return `<div class="imgph${opts.dark ? ' dark' : ''} ${cls}" data-label="${label}" style="aspect-ratio: ${ratio}; ${extra}"></div>`;
+  },
+  // Generate a placeholder image URL using placehold.co. Useful for seeding
+  // p.image when you don't have real product photography yet. Call once at
+  // boot to populate every product's image field.
+  seedPlaceholderImages: () => {
+    window.PRODUCTS.forEach(p => {
+      if (p.image) return;
+      const txt = encodeURIComponent(`${p.brand}\n${p.name}`);
+      // PickBench palette: cool paper bg, ink text
+      p.image = `https://placehold.co/800x600/f4f5f7/2a2e35?text=${txt}&font=playfair`;
+    });
+  },
+  // Amazon affiliate link. Real ASIN → /dp/<asin>. Otherwise → search URL.
+  amazonHref: (p) => {
+    if (!p) return "#";
+    if (p.asin && /^[A-Z0-9]{10}$/.test(p.asin)) {
+      return `https://www.amazon.com/dp/${p.asin}/?tag=${window.AFF_TAG}`;
+    }
+    const q = encodeURIComponent(p.asin || `${p.brand} ${p.name}`);
+    return `https://www.amazon.com/s?k=${q}&tag=${window.AFF_TAG}`;
+  },
+  // Hand-written reviews if available; otherwise synthesized from pros/cons.
+  reviewsFor: (p) => {
+    const real = window.CUSTOMER_REVIEWS && window.CUSTOMER_REVIEWS[p.id];
+    if (real && real.length) return real;
+    const names = _names.slice(0, 4);
+    const out = [];
+    if (p.pros && p.pros.length) {
+      out.push({ name: names[0], verified: true, stars: 5, when: "1 week ago",
+        title: p.pros[0].split(/[-.,]/)[0],
+        body: `Bought this on the strength of the review. ${p.pros[0]} is exactly right - three weeks in and it's everything I expected.${p.pros[1] ? ' Also: ' + p.pros[1].toLowerCase() + '.' : ''}`,
+        helpful: 122 + (p.id.length * 3), tags: [] });
+    }
+    if (p.cons && p.cons.length) {
+      out.push({ name: names[1], verified: true, stars: 4, when: "2 weeks ago",
+        title: "Great, with one caveat",
+        body: `Nearly everything about it is right. My one note: ${p.cons[0].toLowerCase()}. If you can live with that, this is a 5-star product.`,
+        helpful: 84, tags: [] });
+    }
+    out.push({ name: names[2], verified: false, stars: 5, when: "3 weeks ago",
+      title: "Worth the money", body: p.summary, helpful: 53, tags: [] });
+    out.push({ name: names[3], verified: true, stars: 4, when: "1 month ago",
+      title: "Solid choice",
+      body: `Coming from an older model. The upgrade is real but not life-changing. If you're due, get it. If you have last year's, sit tight.`,
+      helpful: 41, tags: [] });
+    return out;
+  },
+}
+</script>
+
+<script>
+  const status = document.getElementById('status');
+  const grid = document.getElementById('grid');
+  const log = [];
+  try {
+    log.push('[OK] data.js inline');
+    log.push('[OK] window.PRODUCTS.length = ' + window.PRODUCTS.length);
+    log.push('[OK] window.FIL helpers: ' + Object.keys(window.FIL).join(', '));
+    grid.innerHTML = window.PRODUCTS.map(p => `
+      <div class="card">
+        <div class="cat">${p.cat} - ${p.brand}</div>
+        <h3>${p.name}</h3>
+        <p style="margin: 0; font-size: 14px; color: #555;">${p.summary.slice(0,120)}...</p>
+        <div class="meta">
+          <span class="price">$${p.price}</span>
+          <span class="score">${p.score}/100</span>
+        </div>
+        <a class="buy" href="${window.FIL.amazonHref(p)}" target="_blank" rel="sponsored noopener">Buy on Amazon</a>
+      </div>
+    `).join('');
+    log.push('[OK] Rendered ' + window.PRODUCTS.length + ' product cards below');
+  } catch(e) {
+    log.push('[ERR] Exception: ' + e.message);
+  }
+  status.innerHTML = log.map(l => l.startsWith('[OK]') ? '<span class="ok">' + l + '</span>' : '<span class="err">' + l + '</span>').join('\n');
+</script>
+</body></html>

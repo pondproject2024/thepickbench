@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Search - PickBench</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="search.html" data-screen-label="Search">
+<div data-chrome></div>
+
+<main class="wrap" style="padding-top: 32px;">
+  <!-- Big search bar -->
+  <section data-screen-label="01 Searchbar" style="padding-bottom: 24px; border-bottom: 1px solid var(--ink);">
+    <div style="display:flex; align-items:center; gap: 16px; padding: 12px 16px; border: 2px solid var(--ink); background: var(--paper);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" autofocus placeholder="Search reviews. Try 'noise canceling', 'OLED', or 'Sony'" style="flex:1; font-family: var(--serif); font-size: 28px; border: 0; outline: 0; background: transparent; color: var(--ink);" />
+      <span class="mono" id="count-stat" style="font-size: 11px; color: var(--muted); letter-spacing: .08em;"></span>
+    </div>
+    <div style="display:flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; align-items: center;">
+      <span class="mono" style="font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase;">Try</span>
+      <button class="chip" data-q="noise canceling">noise canceling</button>
+      <button class="chip" data-q="best laptop under 1500">best laptop under 1500</button>
+      <button class="chip" data-q="oled monitor">oled monitor</button>
+      <button class="chip" data-q="sony">sony</button>
+      <button class="chip" data-q="apple">apple</button>
+      <button class="chip" data-q="USB-C">USB-C</button>
+    </div>
+  </section>
+
+  <!-- Results layout -->
+  <section data-screen-label="02 Results" style="display:grid; grid-template-columns: 220px 1fr 280px; gap: 40px; padding: 32px 0;">
+    <!-- Facets -->
+    <aside id="facets"></aside>
+
+    <div>
+      <div id="empty" style="display:none; padding: 60px 20px; text-align: center; border: 1px dashed var(--rule-strong); color: var(--muted);">
+        <div class="serif" style="font-size: 36px; color: var(--ink); margin-bottom: 8px;">Nothing matches that.</div>
+        <p style="max-width: 420px; margin: 0 auto; font-size: 14px;">Try a broader query, or browse <a href="browse.html">by category</a>.</p>
+      </div>
+      <div id="results"></div>
+    </div>
+
+    <!-- Side: top match + tip -->
+    <aside style="position: sticky; top: 60px;">
+      <div class="rule-label" style="margin-bottom: 12px;">Top match</div>
+      <div id="top-match"></div>
+
+      <div class="rule-label" style="margin: 28px 0 12px;">Search tips</div>
+      <ul style="list-style:none; padding:0; margin:0; font-size: 13px; color: var(--ink-2); display:flex; flex-direction:column; gap: 10px;">
+        <li><span class="mono" style="font-size:11px; color: var(--muted); display:block;">PRICE</span>under 500</li>
+        <li><span class="mono" style="font-size:11px; color: var(--muted); display:block;">SCORE</span>score &gt; 90</li>
+        <li><span class="mono" style="font-size:11px; color: var(--muted); display:block;">CATEGORY</span>cat:headphones</li>
+        <li><span class="mono" style="font-size:11px; color: var(--muted); display:block;">BRAND</span>brand:sony</li>
+      </ul>
+    </aside>
+  </section>
+</main>
+
+<div data-foot></div>
+
+<script src="data.js"></script>
+<script src="partials.js"></script>
+<script>
+let query = '';
+let catFilter = 'all';
+
+document.addEventListener('DOMContentLoaded', () => {
+  const url = new URLSearchParams(location.search);
+  query = url.get('q') || 'noise canceling';
+  document.getElementById('q').value = query;
+  document.getElementById('q').addEventListener('input', e => { query = e.target.value; render(); });
+  document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+    query = b.dataset.q;
+    document.getElementById('q').value = query;
+    render();
+  }));
+  render();
+});
+
+function score(p, q) {
+  if (!q) return 1;
+  const text = (p.brand + ' ' + p.name + ' ' + p.cat + ' ' + p.subcat + ' ' + p.summary + ' ' + p.pros.join(' ') + ' ' + p.cons.join(' ') + ' ' + Object.values(p.specs).join(' ')).toLowerCase();
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  let s = 0;
+  terms.forEach(t => {
+    if (text.includes(t)) s += 1;
+    if (p.name.toLowerCase().includes(t)) s += 2;
+    if (p.brand.toLowerCase().includes(t)) s += 2;
+    if (p.cat.toLowerCase().includes(t)) s += 1;
+  });
+  // numeric filter "under 1500"
+  const m = q.match(/under\s+(\d+)/i);
+  if (m && p.price <= Number(m[1])) s += 2;
+  return s;
+}
+
+function render() {
+  const q = query;
+  let r = window.PRODUCTS
+    .map(p => ({ p, s: score(p, q) }))
+    .filter(x => x.s > 0 || !q)
+    .sort((a,b) => b.s - a.s);
+
+  if (catFilter !== 'all') r = r.filter(x => x.p.cat === catFilter);
+
+  // Count stat
+  document.getElementById('count-stat').textContent = r.length ? `${r.length} match${r.length===1?'':'es'}` : '';
+
+  // Facets (category counts of full result set before catFilter)
+  const allFilteredByQuery = window.PRODUCTS.map(p => ({p, s: score(p, q)})).filter(x => x.s > 0 || !q);
+  const catCounts = {};
+  allFilteredByQuery.forEach(({p}) => catCounts[p.cat] = (catCounts[p.cat] || 0) + 1);
+  document.getElementById('facets').innerHTML = `
+    <div class="rule-label" style="margin-bottom: 12px;">Category</div>
+    <button class="cat-btn" data-cat="all" style="display:flex; justify-content:space-between; padding: 6px 8px; background: ${catFilter==='all'?'var(--ink)':'transparent'}; color: ${catFilter==='all'?'var(--bg)':'var(--ink-2)'}; border:0; cursor:pointer; font-size:13px; text-align:left; width:100%; font-family: var(--sans);">
+      <span>All</span><span class="mono" style="font-size:11px; opacity:.7;">${allFilteredByQuery.length}</span>
+    </button>
+    ${Object.entries(catCounts).sort((a,b) => b[1]-a[1]).map(([c,n]) => `
+      <button class="cat-btn" data-cat="${c}" style="display:flex; justify-content:space-between; padding: 6px 8px; background: ${catFilter===c?'var(--ink)':'transparent'}; color: ${catFilter===c?'var(--bg)':'var(--ink-2)'}; border:0; cursor:pointer; font-size:13px; text-align:left; width:100%; font-family: var(--sans);">
+        <span>${c}</span><span class="mono" style="font-size:11px; opacity:.7;">${n}</span>
+      </button>
+    `).join('')}
+  `;
+  document.querySelectorAll('#facets .cat-btn').forEach(b => b.addEventListener('click', () => { catFilter = b.dataset.cat; render(); }));
+
+  // Empty state
+  document.getElementById('empty').style.display = r.length ? 'none' : 'block';
+
+  // Top match card
+  if (r[0]) {
+    const p = r[0].p;
+    document.getElementById('top-match').innerHTML = `
+      <div style="border: 1px solid var(--rule); background: var(--paper);">
+        ${window.FIL.productImage(p, { ratio: "4/3" })}
+        <div style="padding: 14px;">
+          <div class="pcard-cat">${p.cat} · ${p.brand}</div>
+          <div class="serif" style="font-size: 22px; line-height: 1.1; margin: 4px 0 8px;">${p.name}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono">$${p.price}</span>
+            ${window.FIL.scoreChip(p)}
+          </div>
+          <a href="product.html?id=${p.id}" class="btn ghost" style="width:100%; justify-content:center; margin-top: 10px;">View review -></a>
+          <a href="${window.FIL.amazonHref(p)}" target="_blank" rel="sponsored noopener" class="btn signal" style="width:100%; justify-content:center; margin-top: 6px;">Buy on Amazon -></a>
+        </div>
+      </div>
+    `;
+  } else {
+    document.getElementById('top-match').innerHTML = '<p class="muted" style="font-size: 13px;">No match.</p>';
+  }
+
+  // Results list with highlighting
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const highlight = (text) => {
+    if (!terms.length) return text;
+    let out = text;
+    terms.forEach(t => {
+      const re = new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+      out = out.replace(re, '<mark style="background: var(--signal); color: oklch(0.16 0.04 60); padding: 0 2px;">$1</mark>');
+    });
+    return out;
+  };
+
+  document.getElementById('results').innerHTML = r.map(({p, s}) => `
+    <a href="product.html?id=${p.id}" style="display:grid; grid-template-columns: 140px 1fr auto; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--rule); color: inherit; text-decoration: none; align-items: start;">
+      ${window.FIL.productImage(p, { ratio: "4/3" })}
+      <div>
+        <div style="display:flex; gap: 10px; align-items: center; margin-bottom: 4px;">
+          <span class="pcard-cat">${p.cat} · ${p.brand}</span>
+          ${p.pick ? `<span class="pick">${p.pick}</span>` : ''}
+        </div>
+        <h3 style="font-family: var(--serif); font-weight: 400; font-size: 28px; letter-spacing: -.01em; line-height: 1.1; margin: 0 0 6px; color: var(--ink);">${highlight(p.name)}</h3>
+        <p style="margin: 0 0 8px; color: var(--ink-2); font-size: 14px; line-height: 1.5; max-width: 580px;">${highlight(p.summary)}</p>
+        <div class="mono" style="font-size: 11px; color: var(--muted); letter-spacing:.04em;"></div>
+      </div>
+      <div style="text-align:right; display:flex; flex-direction:column; gap: 8px; align-items: flex-end;">
+        ${window.FIL.scoreChip(p, 'lg')}
+        <span class="mono" style="font-size: 14px;">$${p.price}</span>
+        <span class="mono" style="font-size: 10px; color: var(--muted); letter-spacing:.08em; text-transform: uppercase;">relevance · ${s}</span>
+      </div>
+    </a>
+  `).join('');
+}
+</script>
+</body>
+</html>

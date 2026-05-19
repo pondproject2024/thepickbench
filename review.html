@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Long Read - PickBench</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="review.html" data-screen-label="Long Review">
+<div data-chrome></div>
+
+<main id="root"></main>
+
+<div data-foot></div>
+
+<script src="data.js"></script>
+<script src="partials.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const url = new URLSearchParams(location.search);
+  const id = url.get('id') || (window.PRODUCTS.slice().sort((a,b) => b.score - a.score)[0].id);
+  const p = window.FIL.get(id) || window.PRODUCTS[0];
+  const related = window.PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 3);
+  document.title = `${p.brand} ${p.name} - Long Read - PickBench`;
+
+  const subKeys = Object.keys(p.sub || {});
+  const specEntries = Object.entries(p.specs || {});
+
+  document.getElementById('root').innerHTML = `
+    <!-- Cover -->
+    <section data-screen-label="01 Cover" style="border-bottom: 1px solid var(--rule);">
+      <div class="wrap" style="padding: 56px var(--gutter) 32px; max-width: 920px;">
+        <div class="eyebrow">The Long Read</div>
+        <h1 class="h-display" style="font-size: 72px; margin: 18px 0 24px; line-height: 1;">${p.brand} ${p.name}</h1>
+        <p style="font-size: 22px; line-height: 1.45; color: var(--ink-2); max-width: 740px; margin: 0 0 28px; text-wrap: pretty;">${p.summary}</p>
+        <div style="display:flex; gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); flex-wrap: wrap;">
+          <span class="mono" style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">${p.cat} / ${p.subcat}</span>
+          <span style="height: 24px; width: 1px; background: var(--rule);"></span>
+          <span class="mono" style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Released ${p.released || 'recently'}</span>
+          <span style="height: 24px; width: 1px; background: var(--rule);"></span>
+          ${window.FIL.scoreChip(p, 'lg')}
+          <div style="margin-left:auto; display:flex; gap: 10px;">
+            <a class="btn signal" href="${window.FIL.amazonHref(p)}" target="_blank" rel="sponsored noopener">Buy on Amazon - $${p.price}</a>
+          </div>
+        </div>
+      </div>
+      <div class="wrap" style="padding: 0 var(--gutter) 40px; max-width: 1080px;">
+        ${window.FIL.productImage(p, { ratio: '16/8' })}
+      </div>
+    </section>
+
+    <!-- BODY -->
+    <section style="padding: 56px 0 24px;">
+      <div class="wrap" style="display: grid; grid-template-columns: 220px minmax(0, 680px) 1fr; gap: 56px; max-width: 1160px; padding: 0 var(--gutter);">
+        <!-- TOC -->
+        <aside style="position: sticky; top: 70px; height: max-content;">
+          <div class="rule-label" style="margin-bottom: 12px;">Contents</div>
+          <ol style="list-style: none; padding: 0; margin: 0; font-size: 13px;">
+            ${["The verdict","What's good","What isn't","Specifications","Subscores","Alternatives","Where to buy"].map((t, i) => `
+              <li style="padding: 8px 0; border-top: 1px solid var(--rule);">
+                <a href="#s${i}" style="color: var(--ink-2); display:flex; gap: 10px;">
+                  <span class="mono" style="color: var(--muted); font-size: 11px;">${String(i+1).padStart(2,'0')}</span>
+                  <span>${t}</span>
+                </a>
+              </li>
+            `).join('')}
+          </ol>
+        </aside>
+
+        <!-- ARTICLE -->
+        <article style="font-size: 18px; line-height: 1.65; color: var(--ink-2);">
+          <h2 id="s0" class="h-display" style="font-size: 36px; margin: 0 0 16px;">The verdict</h2>
+          <p style="font-family: var(--serif); font-size: 26px; line-height: 1.35; color: var(--ink); margin: 0 0 24px; text-wrap: pretty;">${p.summary}</p>
+          <p>PickBench's editorial score for the ${p.brand} ${p.name} is <strong>${p.score}/100</strong>${p.pick ? ', and it earns a "' + p.pick + '" badge in our ' + p.cat.toLowerCase() + ' rankings' : ''}. Below: the highlights, the trade-offs, the full spec sheet, and how it compares to the rest of the ${p.cat.toLowerCase()} field.</p>
+
+          <h2 id="s1" class="h-display" style="font-size: 36px; margin: 56px 0 16px;">What's good</h2>
+          <ul style="padding-left: 22px; margin: 0 0 16px;">${p.pros.map(x => `<li style="padding: 6px 0;">${x}</li>`).join('')}</ul>
+
+          <h2 id="s2" class="h-display" style="font-size: 36px; margin: 56px 0 16px;">What isn't</h2>
+          <ul style="padding-left: 22px; margin: 0 0 16px;">${p.cons.map(x => `<li style="padding: 6px 0;">${x}</li>`).join('')}</ul>
+
+          <h2 id="s3" class="h-display" style="font-size: 36px; margin: 56px 0 16px;">Specifications</h2>
+          <table class="spec">
+            ${specEntries.map(([k,v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}
+            ${p.color ? `<tr><th>Available colors</th><td>${p.color}</td></tr>` : ''}
+            <tr><th>MSRP / current</th><td>$${p.msrp.toLocaleString()} / $${p.price.toLocaleString()}</td></tr>
+          </table>
+
+          <h2 id="s4" class="h-display" style="font-size: 36px; margin: 56px 0 16px;">Subscores</h2>
+          <p>Each category has its own subscore weights. The ${p.brand} ${p.name} breaks down as:</p>
+          <div style="margin: 24px 0;">
+            ${subKeys.map(k => {
+              const v = p.sub[k];
+              return `<div class="subscore"><span class="label">${k}</span><span class="track"><span class="fill" style="width:${v}%; background: ${v >= 90 ? 'var(--good)' : v >= 80 ? 'var(--ink)' : 'var(--muted)'};"></span></span><span class="num">${v}</span></div>`;
+            }).join('')}
+          </div>
+
+          <h2 id="s5" class="h-display" style="font-size: 36px; margin: 56px 0 16px;">Alternatives</h2>
+          <p>If the ${p.name} isn't right for you, consider:</p>
+          <div class="grid-3" style="margin-top: 20px;">
+            ${related.map(r => `
+              <a href="review.html?id=${r.id}" style="display:flex; flex-direction:column; gap: 10px; color: inherit; text-decoration: none;">
+                ${window.FIL.productImage(r, { ratio: '4/3' })}
+                <div class="pcard-cat">${r.brand}</div>
+                <div class="serif" style="font-size: 22px; line-height: 1.1; letter-spacing: -.01em; color: var(--ink);">${r.name}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="mono" style="font-size:13px;">$${r.price}</span>
+                  ${window.FIL.scoreChip(r)}
+                </div>
+              </a>
+            `).join('') || '<p style="color: var(--muted); grid-column: 1 / -1;">No alternatives reviewed yet in this category.</p>'}
+          </div>
+
+          <h2 id="s6" class="h-display" style="font-size: 36px; margin: 56px 0 16px;">Where to buy</h2>
+          <div style="margin: 24px 0 0; padding: 32px; background: var(--ink); color: var(--bg);">
+            <div class="mono" style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: 0.7; margin-bottom: 12px;">Editorial pick</div>
+            <div style="display:grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center;">
+              <span class="score xl" data-tier="${p.tier}"><span class="num">${p.score}</span><span class="denom">/100</span></span>
+              <div>
+                <div style="font-family: var(--serif); font-size: 32px; line-height: 1.1;">${p.brand} ${p.name}</div>
+                <div style="font-size: 14px; opacity: 0.85; margin-top: 4px;">${p.summary}</div>
+              </div>
+              <a href="${window.FIL.amazonHref(p)}" target="_blank" rel="sponsored noopener" class="btn signal">Buy on Amazon - $${p.price}</a>
+            </div>
+          </div>
+          <p class="mono" style="font-size: 11px; color: var(--muted); margin-top: 12px; letter-spacing: .04em;">Amazon affiliate link - PickBench earns a commission on qualifying purchases at no extra cost to you.</p>
+        </article>
+
+        <!-- Sidekick column -->
+        <aside style="font-size: 13px;">
+          <div class="rule-label" style="margin-bottom: 12px;">At a glance</div>
+          <table class="spec">
+            <tr><th>Score</th><td>${p.score}/100</td></tr>
+            <tr><th>Tier</th><td>${p.tier}</td></tr>
+            <tr><th>Price</th><td>$${p.price}</td></tr>
+            <tr><th>Category</th><td>${p.cat}</td></tr>
+            ${p.pick ? `<tr><th>Pick</th><td>${p.pick}</td></tr>` : ''}
+          </table>
+          <a href="product.html?id=${p.id}" class="mono" style="font-size:11px; display:inline-block; margin-top: 14px;">Full product page -></a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Related reviews -->
+    <section style="padding: 48px 0; border-top: 1px solid var(--rule);">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Keep reading</h2>
+          <a class="more" href="browse.html">All reviews -></a>
+        </div>
+        <div class="grid-3">
+          ${window.PRODUCTS.filter(x => x.id !== p.id).slice(0, 3).map(r => `
+            <a href="review.html?id=${r.id}" style="display:flex; flex-direction:column; gap:12px; color:inherit; text-decoration:none;">
+              ${window.FIL.productImage(r, { ratio: '16/10' })}
+              <div class="pcard-cat">${r.cat} - ${r.brand}</div>
+              <div class="serif" style="font-size: 26px; line-height: 1.1; letter-spacing: -.01em; color: var(--ink);">${r.name}</div>
+              <div style="color: var(--muted); font-size: 13px;">${r.summary}</div>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+});
+</script>
+</body>
+</html>

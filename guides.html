@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Buying Guides - PickBench</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="guides.html" data-screen-label="Buying Guides">
+<div data-chrome></div>
+
+<main class="wrap" style="padding-top: 32px;">
+  <div class="eyebrow muted">Buying Guides</div>
+  <h1 class="h-display" style="font-size: 64px; margin: 8px 0 6px;">The shortlist, by category.</h1>
+  <p style="color: var(--muted); max-width: 760px; margin: 0 0 32px; font-size: 16px;">Our buying guides are the distillation of every full review we publish. Each guide names a single top pick plus 3–5 alternates for specific use cases. We re-test, re-rank, and re-publish every quarter.</p>
+
+  <div id="guide-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap: 32px; padding-top: 16px; border-top: 1px solid var(--ink);"></div>
+</main>
+
+<div data-foot></div>
+
+<script src="data.js"></script>
+<script src="partials.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('guide-grid').innerHTML = window.GUIDES.map(g => {
+    const top = window.FIL.get(g.picks[0].id);
+    return `
+      <article style="display:flex; flex-direction: column; gap: 14px; padding: 24px; border: 1px solid var(--rule); background: var(--paper);">
+        <div class="pcard-cat">${g.cat} · ${g.picks.length} picks</div>
+        <h2 style="font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.01em; margin: 0;">${g.title}</h2>
+        <p style="color: var(--ink-2); font-size: 14px; line-height: 1.5; margin: 0;">${g.dek}</p>
+
+        <div style="margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--rule); display:grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center;">
+          ${window.FIL.productImage(top, { ratio: "4/3" })}
+          <div>
+            <div class="pcard-cat" style="margin-bottom: 4px;">Top pick · ${top.brand}</div>
+            <div style="font-family: var(--serif); font-size: 22px; line-height: 1.05; letter-spacing: -.01em;">${top.name}</div>
+            <div style="display:flex; gap: 10px; align-items: center; margin-top: 6px;">
+              ${window.FIL.scoreChip(top)}
+              <span class="mono" style="font-size: 12px;">$${top.price}</span>
+            </div>
+          </div>
+        </div>
+
+        <ul style="list-style:none; padding:0; margin: 4px 0 0; display:flex; flex-direction: column; gap: 6px; font-size: 13px;">
+          ${g.picks.slice(1, 4).map(pk => {
+            const pp = window.FIL.get(pk.id);
+            return `<li style="display:flex; justify-content:space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--rule);">
+              <span><strong style="color: var(--signal-ink); font-family: var(--mono); font-size: 10px; letter-spacing:.1em; text-transform:uppercase;">${pk.label}</strong> · ${pp ? pp.brand + ' ' + pp.name : pk.id}</span>
+              <span class="mono" style="color: var(--muted);">${pp ? '$' + pp.price : ''}</span>
+            </li>`;
+          }).join('')}
+        </ul>
+
+        <div style="display:flex; gap: 10px; margin-top: 10px;">
+          <a class="btn ghost" href="top10.html">See the ranking →</a>
+          <a class="btn signal" href="${window.FIL.amazonHref(top)}" target="_blank" rel="sponsored noopener">Buy our pick →</a>
+        </div>
+        <div class="mono" style="font-size: 10px; color: var(--muted); letter-spacing:.08em;">By ${g.author} · Amazon affiliate links</div>
+      </article>
+    `;
+  }).join('');
+});
+</script>
+</body>
+</html>

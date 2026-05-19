@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Compare - PickBench</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="compare.html" data-screen-label="Compare">
+<div data-chrome></div>
+
+<main class="wrap" style="padding-top: 32px;">
+  <div class="eyebrow muted">Side-by-side</div>
+  <h1 class="h-display" style="font-size: 56px; margin: 8px 0 6px;">Compare anything.</h1>
+  <p style="color: var(--muted); max-width: 640px; margin: 0 0 32px;">Add up to four products. We highlight the winner per row. Greens mean best-in-set; reds mean noticeably worse.</p>
+
+  <!-- Slot row -->
+  <section data-screen-label="01 Slots" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-bottom: 32px; border-bottom: 1px solid var(--ink);" id="slots"></section>
+
+  <!-- Comparison table -->
+  <section data-screen-label="02 Table" style="padding: 32px 0 64px;">
+    <div id="cmp-table"></div>
+  </section>
+
+  <!-- Suggested matchups -->
+  <section style="padding-top: 32px; border-top: 1px solid var(--rule);">
+    <div class="section-head"><h2>Popular matchups</h2></div>
+    <div class="grid-3" id="suggested"></div>
+  </section>
+</main>
+
+<!-- Product picker modal -->
+<div id="picker" style="display:none; position:fixed; inset:0; background: rgba(20,22,26,0.5); z-index: 100; align-items: center; justify-content: center;">
+  <div style="background: var(--paper); width: 720px; max-height: 80vh; overflow: auto; border: 1px solid var(--rule-strong);">
+    <header style="padding: 18px 24px; display:flex; align-items:center; justify-content:space-between; border-bottom: 1px solid var(--rule);">
+      <h3 style="font-family: var(--serif); font-size: 24px; margin:0;">Add a product</h3>
+      <button onclick="closePicker()" style="background:transparent; border:0; font-size: 24px; cursor:pointer; color: var(--muted);">×</button>
+    </header>
+    <div style="padding: 16px 24px;">
+      <input id="picker-q" placeholder="Search products…" style="width:100%; padding: 10px 12px; border: 1px solid var(--rule-strong); font-family: var(--mono); font-size: 13px; margin-bottom: 12px;" />
+      <div id="picker-list" style="display:flex; flex-direction:column;"></div>
+    </div>
+  </div>
+</div>
+
+<div data-foot></div>
+
+<script src="data.js"></script>
+<script src="partials.js"></script>
+<script>
+let slots = [];
+let pickingFor = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const url = new URLSearchParams(location.search);
+  const ids = (url.get('ids') || 'sony-wh1000xm5,bose-qc-ultra,sennheiser-momentum-4').split(',').filter(Boolean);
+  slots = ids.slice(0,4).map(id => window.FIL.get(id)).filter(Boolean);
+  while (slots.length < 3) slots.push(null);
+  renderSlots(); renderTable(); renderSuggested();
+
+  document.getElementById('picker-q').addEventListener('input', renderPicker);
+});
+
+function renderSlots() {
+  const el = document.getElementById('slots');
+  el.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const p = slots[i];
+    if (!p) {
+      el.insertAdjacentHTML('beforeend', `
+        <button onclick="openPicker(${i})" style="aspect-ratio: 4/5; border: 1px dashed var(--rule-strong); background: transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 10px; cursor:pointer; color: var(--muted); font-family: var(--mono); font-size: 12px;">
+          <span style="font-size: 36px; font-weight: 300;">+</span>
+          <span>Add product</span>
+        </button>
+      `);
+    } else {
+      el.insertAdjacentHTML('beforeend', `
+        <div style="position: relative; padding: 16px; border: 1px solid var(--rule); background: var(--paper);">
+          <button onclick="removeSlot(${i})" style="position:absolute; top: 8px; right: 8px; background: transparent; border: 0; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 11px;">remove</button>
+          ${window.FIL.productImage(p, { ratio: "4/3", style: "margin-bottom: 12px;" })}
+          <div class="pcard-cat">${p.cat} · ${p.brand}</div>
+          <div class="serif" style="font-size: 22px; line-height: 1.1; margin: 4px 0 8px;">${p.name}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono">$${p.price}</span>
+            ${window.FIL.scoreChip(p)}
+          </div>
+        </div>
+      `);
+    }
+  }
+}
+
+function renderTable() {
+  const filled = slots.filter(Boolean);
+  if (filled.length < 2) {
+    document.getElementById('cmp-table').innerHTML = `<p class="muted" style="padding: 40px 0; text-align:center;">Add at least two products to see the comparison.</p>`;
+    return;
+  }
+  const rows = [
+    ["Editorial score",   p => p.score,   "highHigh", v => `${v}/100`],
+    ["Price",             p => p.price,   "lowHigh",  v => `$${v.toLocaleString()}`],
+    ["MSRP",              p => p.msrp,    "info",     v => `$${v.toLocaleString()}`],
+    ["Savings",           p => p.msrp - p.price, "highHigh", v => v > 0 ? `−$${v}` : '-'],
+    ["Category",          p => p.cat,     "info"],
+    ["Subcategory",       p => p.subcat,  "info"],
+    ["Editor pick",       p => p.pick || '-', "info"],
+    ["Brand",             p => p.brand,   "info"],
+  ];
+
+  // collect subscore keys union
+  const subKeys = Array.from(new Set(filled.flatMap(p => Object.keys(p.sub))));
+  subKeys.forEach(k => rows.push([`Subscore: ${k}`, p => p.sub[k] ?? '-', "highHigh", v => typeof v === 'number' ? v : v]));
+
+  // collect spec keys union
+  const specKeys = Array.from(new Set(filled.flatMap(p => Object.keys(p.specs))));
+  specKeys.forEach(k => rows.push([`Spec: ${k}`, p => p.specs[k] || '-', "info"]));
+
+  const valByRow = rows.map(([label, get]) => filled.map(get));
+
+  const winners = rows.map(([_, __, kind], rIdx) => {
+    if (kind === "info") return null;
+    const vals = valByRow[rIdx].map(v => Number(v)).filter(v => !isNaN(v));
+    if (vals.length < 2) return null;
+    return kind === "lowHigh" ? Math.min(...vals) : Math.max(...vals);
+  });
+
+  document.getElementById('cmp-table').innerHTML = `
+    <table class="compare">
+      <thead>
+        <tr>
+          <th class="col-label" style="width: 240px;">Attribute</th>
+          ${filled.map(p => `<th><div class="pcard-cat">${p.brand}</div><div class="serif" style="font-size: 22px;">${p.name}</div></th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(([label, get, kind, fmt], rIdx) => `
+          <tr>
+            <td class="col-label">${label}</td>
+            ${filled.map((p, cIdx) => {
+              const v = get(p);
+              const display = fmt ? fmt(v) : v;
+              const numV = Number(v);
+              let cls = '';
+              if (winners[rIdx] != null && !isNaN(numV)) {
+                if (numV === winners[rIdx]) cls = 'best';
+              }
+              return `<td class="num ${cls}">${display}</td>`;
+            }).join('')}
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderSuggested() {
+  const matchups = [
+    { ids: ['sony-wh1000xm5','bose-qc-ultra'], title: 'Sony WH-1000XM5 vs Bose QC Ultra', sub: 'The headphone showdown that matters' },
+    { ids: ['macbook-pro-14-m4','dell-xps-14'], title: 'MacBook Pro 14 vs Dell XPS 14', sub: 'Apple Silicon vs Intel Core Ultra' },
+    { ids: ['iphone-16-pro','galaxy-s25-ultra'], title: 'iPhone 16 Pro vs Galaxy S25 Ultra', sub: 'A18 Pro vs Snapdragon 8 Elite' },
+    { ids: ['lg-c4-42','samsung-oled-g8'], title: 'LG C4 vs Samsung OLED G8', sub: 'WOLED vs QD-OLED at the desk' },
+    { ids: ['airpods-pro-2-usbc','sony-wf1000xm5'], title: 'AirPods Pro 2 vs Sony WF-1000XM5', sub: 'The flagship TWS battle' },
+    { ids: ['apple-watch-s10','garmin-fenix-8'], title: 'Apple Watch 10 vs Garmin Fenix 8', sub: 'Smartwatch vs sport watch' },
+  ];
+  document.getElementById('suggested').innerHTML = matchups.map(m => `
+    <a href="compare.html?ids=${m.ids.join(',')}" style="display:flex; flex-direction:column; gap:8px; padding: 20px; border: 1px solid var(--rule); background: var(--paper); color: inherit; text-decoration: none;">
+      <div class="pcard-cat">Matchup</div>
+      <div class="serif" style="font-size: 24px; line-height: 1.1;">${m.title}</div>
+      <div style="color: var(--muted); font-size: 13px;">${m.sub}</div>
+      <div class="mono" style="font-size:11px; color: var(--link); margin-top: 4px;">Compare →</div>
+    </a>
+  `).join('');
+}
+
+function openPicker(slotIdx) {
+  pickingFor = slotIdx;
+  document.getElementById('picker').style.display = 'flex';
+  document.getElementById('picker-q').value = '';
+  renderPicker();
+}
+function closePicker() { document.getElementById('picker').style.display = 'none'; pickingFor = null; }
+function renderPicker() {
+  const q = (document.getElementById('picker-q').value || '').toLowerCase();
+  const list = window.PRODUCTS.filter(p => !slots.find(s => s && s.id === p.id))
+    .filter(p => !q || (p.name + ' ' + p.brand + ' ' + p.cat).toLowerCase().includes(q));
+  document.getElementById('picker-list').innerHTML = list.map(p => `
+    <button onclick="pick('${p.id}')" style="display:grid; grid-template-columns: 56px 1fr auto; gap: 12px; padding: 10px; border: 0; border-top: 1px solid var(--rule); background: transparent; text-align: left; cursor: pointer; align-items: center;">
+      <div style="width: 56px;">${window.FIL.productImage(p, { ratio: '1/1' })}</div>
+      <div>
+        <div class="pcard-cat">${p.cat} · ${p.brand}</div>
+        <div style="font-weight: 500;">${p.name}</div>
+      </div>
+      ${window.FIL.scoreChip(p)}
+    </button>
+  `).join('');
+}
+function pick(id) {
+  slots[pickingFor] = window.FIL.get(id);
+  closePicker(); renderSlots(); renderTable();
+}
+function removeSlot(i) { slots[i] = null; renderSlots(); renderTable(); }
+</script>
+</body>
+</html>
